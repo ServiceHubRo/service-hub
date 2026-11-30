@@ -93,6 +93,13 @@ test.describe('offers: last day, services, quiet days', () => {
     const quietDay = c.getByRole('button', { name: /: 1 loc, reducere de 15%$/ }).first();
     await expect(quietDay).toBeVisible();
     await expect(quietDay).toContainText('-15%');
+    // The offer is a tab in the tile's corner, over it: it adds nothing to the tile's height (Eduard, 30 Nov 2026).
+    const tab = await quietDay.getByText('-15%').evaluate((el) => {
+      const tile = el.closest('button')!.getBoundingClientRect();
+      const box = el.getBoundingClientRect();
+      return { position: getComputedStyle(el).position, top: Math.round(box.top - tile.top), right: Math.round(tile.right - box.right) };
+    });
+    expect(tab).toEqual({ position: 'absolute', top: 1, right: 1 });
     await expectNoHorizontalScroll(c);
     await shot(c, 'offers-days', name());
     const dayLabel = (await quietDay.getAttribute('aria-label'))!;
