@@ -736,6 +736,7 @@ test.describe('A9 visual audit', () => {
     const categories = await serviceRest<{ slug: string }[]>('help_categories?active=eq.true&select=slug&limit=1', 'GET').catch(() => []);
     await signInWithCode(page, SEED_SUPPORT.email, SEED_PASSWORD, SEED_SUPPORT.secret);
     const screens: Screen[] = [
+      { name: 'panou', path: '/suport/panou' },
       { name: 'solicitari', path: '/suport/solicitari' },
       { name: 'solicitare', path: '/suport/solicitari', prep: async (p) => openRow(p) },
       { name: 'cautare', path: '/suport/cautare' },

@@ -223,7 +223,7 @@ test.describe('Help Center (A4)', () => {
     test.setTimeout(120_000);
     const agent = await createAgent();
     await signInAgent(page, agent);
-    await expect(h1(page)).toHaveText('Solicitări');
+    await expect(h1(page)).toHaveText('Panou');
     await page
       .getByRole('navigation', { name: 'Navigare principală' })
       .filter({ visible: true })

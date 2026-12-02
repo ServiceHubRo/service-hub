@@ -1,6 +1,6 @@
 import { BookOpen, CalendarDays, Car, ClipboardList, History, Inbox, LayoutDashboard, MessageSquare, Search, User, UserSearch, type LucideIcon } from 'lucide-react';
 import type { MessageKey } from '../i18n/ro';
-import { SUPPORT_HELP_PATH, SUPPORT_PROCEDURES_PATH, SUPPORT_REQUESTS_PATH, SUPPORT_SEARCH_PATH } from '../screens/support/paths';
+import { SUPPORT_HELP_PATH, SUPPORT_PANOU_PATH, SUPPORT_PROCEDURES_PATH, SUPPORT_REQUESTS_PATH, SUPPORT_SEARCH_PATH } from '../screens/support/paths';
 import { ADMIN_ZONES } from './adminZones';
 
 export type Role = 'client' | 'shop' | 'admin' | 'support';
@@ -60,8 +60,11 @@ const adminMain: NavItem[] = ADMIN_ZONES.map((zone) => ({
   children: zone.items.map((item) => ({ path: item.path, labelKey: item.labelKey, icon: item.icon })),
 }));
 
-// Support agent (A2): its requests, the account search, the Help Center (A4) and the procedures (A5).
+// Support agent (A2): Panou, its requests, the account search, the Help Center (A4) and the procedures (A5).
+// The sidebar has room for all five; the phone's bar keeps five buttons (Panou, Solicitări, Căutare,
+// Ajutor, Cont), so Proceduri is reached from Panou there (Eduard, 2 Dec 2026).
 const supportMain: NavItem[] = [
+  { path: SUPPORT_PANOU_PATH, labelKey: 'nav.support.panou', icon: LayoutDashboard },
   { path: SUPPORT_REQUESTS_PATH, labelKey: 'nav.support.requests', icon: Inbox },
   { path: SUPPORT_SEARCH_PATH, labelKey: 'nav.support.search', icon: UserSearch },
   { path: SUPPORT_HELP_PATH, labelKey: 'help.center.title', shortLabelKey: 'nav.support.helpShort', icon: BookOpen },
@@ -72,7 +75,7 @@ export const NAV: Record<Role, RoleNav> = {
   client: { base: '/c', main: clientMain, account: account('/c'), bottomBar: [...clientMain, account('/c')] },
   shop: { base: '/s', main: shopMain, account: account('/s'), bottomBar: [...shopMain, account('/s')] },
   admin: { base: '/admin', main: adminMain, account: account('/admin'), bottomBar: adminMain },
-  support: { base: '/suport', main: supportMain, account: account('/suport'), bottomBar: [...supportMain, account('/suport')] },
+  support: { base: '/suport', main: supportMain, account: account('/suport'), bottomBar: [...supportMain.filter((i) => i.path !== SUPPORT_PROCEDURES_PATH), account('/suport')] },
 };
 
 export function homeOf(role: Role): string {

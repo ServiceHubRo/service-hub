@@ -4820,6 +4820,13 @@ export const ro = {
   'support.textReview.kind.secret': 'parolă sau cheie',
   'support.dash.reviews': 'Sugestii de verificat: {count}',
   'support.dash.reviewsSoon': 'Cu termen în următoarele 7 zile: {count}',
+  // Panou of the support agent (Eduard, 2 Dec 2026)
+  'nav.support.panou': 'Panou',
+  'support.panou.longest': 'Așteaptă cel mai mult',
+  'support.panou.longestEmpty': 'Nu există solicitări care așteaptă răspuns.',
+  'support.panou.shortcuts': 'Scurtături',
+  'support.panou.loadError': 'Panoul nu s-a încărcat.',
+  'support.inbox.pick': 'Alege o solicitare din listă',
   'rpcError.preview_changed': 'Numerele s-au schimbat de la previzualizare. Verifică-le din nou.',
   'rpcError.job_disabled': 'Jobul este deja oprit.',
   'rpcError.text_review_not_found': 'Sugestia nu mai există.',

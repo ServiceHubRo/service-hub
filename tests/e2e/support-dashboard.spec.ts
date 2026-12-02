@@ -41,6 +41,11 @@ const tile = (page: Page, label: string) =>
   counters(page)
     .getByRole('link')
     .filter({ hasText: new RegExp(`^\\s*[\\d.,]+\\s*${label}\\s*$`) });
+/** Panou or Solicitări, by the navigation (the sidebar's link on a desktop, the bar's on a phone). */
+const goTo = async (page: Page, label: 'Panou' | 'Solicitări') => {
+  await page.getByRole('link', { name: label, exact: true }).filter({ visible: true }).first().click();
+  await expect(h1(page)).toHaveText(label);
+};
 const tileNumber = async (page: Page, label: string) => Number((await tile(page, label).locator('span').first().innerText()).replace(/[^\d]/g, ''));
 
 test.beforeEach(async ({ context }) => {
@@ -145,12 +150,15 @@ test.describe('support dashboard (A3c1)', () => {
     });
 
     await signInAgent(page, agent);
-    await expect(h1(page)).toHaveText('Solicitări');
+    // The agent lands on Panou (Eduard, 2 Dec 2026): the counters and the longest waits are here.
+    await expect(page).toHaveURL(/\/suport\/panou$/);
+    await expect(h1(page)).toHaveText('Panou');
     await expect(counters(page)).toBeVisible();
     const token = await appToken(page);
     const db = (await rpc(token, 'support_dashboard', {})).body as {
       counts: Record<string, number>;
       oldest: { title: string };
+      longest: { title: string }[];
     };
     for (const [label, key] of [
       ['Noi', 'new'],
@@ -168,32 +176,38 @@ test.describe('support dashboard (A3c1)', () => {
       expect(Math.abs((await tileNumber(page, label)) - db.counts[key]), label).toBeLessThanOrEqual(3);
     }
     expect(await tileNumber(page, 'Fără răspuns peste 48 h')).toBeGreaterThanOrEqual(1);
-    const oldest = page.getByText('Cea mai veche fără răspuns').locator('..');
-    await expect(oldest.getByRole('link')).toHaveText(db.oldest.title);
-    await expect(oldest).toContainText(/Fără răspuns de \d+ (h|zile)/);
+    // „Așteaptă cel mai mult”: at most five requests, the longest wait first, each a link to the request.
+    const longest = page.getByRole('region', { name: 'Așteaptă cel mai mult' });
+    expect(db.longest.length).toBeLessThanOrEqual(5);
+    expect(db.longest[0]?.title).toBe(db.oldest.title);
+    await expect(longest.getByRole('listitem').first()).toContainText(db.oldest.title);
+    await expect(longest.getByRole('listitem').first()).toContainText(/Fără răspuns de \d+ (h|zile)/);
     await expectNoHorizontalScroll(page);
     await shot(page, 'a3c1-dashboard', name());
 
-    // A counter opens the list with its filter, marked as the current one.
+    // A counter opens Solicitări with its filter.
     await tile(page, 'Fără răspuns peste 48 h').click();
-    await expect(page).toHaveURL(/\?vechime=48$/);
-    await expect(tile(page, 'Fără răspuns peste 48 h')).toHaveAttribute('aria-current', 'true');
+    await expect(page).toHaveURL(/\/suport\/solicitari\?vechime=48$/);
     await expect(page.getByLabel('Fără răspuns')).toHaveValue('48');
     const row = inboxRow(page, `Așteaptă de două zile ${s}`);
     await expect(row).toBeVisible();
     await expect(row).toContainText(/Fără răspuns de [23] zile/);
     await expect(inboxRow(page, `Așteaptă de ieri ${s}`)).toHaveCount(0);
+    await goTo(page, 'Panou');
     await tile(page, 'Fără răspuns peste 24 h').click();
     await expect(page).toHaveURL(/\?vechime=24$/);
     await expect(inboxRow(page, `Așteaptă de ieri ${s}`)).toContainText('Fără răspuns de 30 h');
+    await goTo(page, 'Panou');
     await tile(page, 'Fără responsabil').click();
     await expect(page).toHaveURL(/\?responsabil=none$/);
     await expect(page.getByLabel('Responsabil')).toHaveValue('none');
+    await expectAccessible(page, 'support requests list');
+    await goTo(page, 'Panou');
     await expectAccessible(page, 'support dashboard');
 
     await switchLanguage(page, 'en');
-    await expect(h1(page)).toHaveText('Requests');
-    await expect(tile(page, 'Unassigned')).toHaveAttribute('aria-current', 'true');
+    await expect(h1(page)).toHaveText('Dashboard');
+    await expect(tile(page, 'Unassigned')).toBeVisible();
     await expect(counters(page)).toContainText('No answer over 48 h');
     await expectNoRomanianText(page, 'support dashboard (EN)');
     await expectNoHorizontalScroll(page);
@@ -212,7 +226,7 @@ test.describe('support dashboard (A3c1)', () => {
       .filter({ hasText: /^\s*[\d.]+\s*Fără răspuns peste 48 h\s*$/ })
       .click();
     await expect(admin).toHaveURL(/\/admin\/suport\/solicitari\?vechime=48$/);
-    await expect(counters(admin)).toBeVisible();
+    await expect(admin.getByLabel('Fără răspuns')).toHaveValue('48');
     await shot(admin, 'a3c1-admin-panel', name());
     await admin.context().close();
 
@@ -262,7 +276,7 @@ test.describe('support dashboard (A3c1)', () => {
     try {
       const started = Date.now();
       await signInAgent(page, bulkAgent);
-      await expect(h1(page)).toHaveText('Solicitări');
+      await expect(h1(page)).toHaveText('Panou');
       await expect(counters(page)).toBeVisible();
       await expect.poll(() => tileNumber(page, 'Ale mele')).toBe(1100);
       await expect(tile(page, 'Ale mele')).toContainText('1.100');
@@ -343,15 +357,16 @@ test.describe('support dashboard (A3c1)', () => {
     const hearNobody = await listen(ANON_KEY);
 
     await signInAgent(page, agent);
-    await expect(h1(page)).toHaveText('Solicitări');
+    await expect(h1(page)).toHaveText('Panou');
     await expect(counters(page)).toBeVisible();
     const hearTeam = await listen(await appToken(page));
     const newBefore = await tileNumber(page, 'Noi');
 
-    // A new request appears in the team's list and counters without reloading.
+    // A new request appears in Panou's counters, then in the team's list, without reloading.
     const live = await request(clientA, `Live ${s}`);
-    await expect(inboxRow(page, `Live ${s}`)).toBeVisible({ timeout: 15_000 });
     await expect.poll(() => tileNumber(page, 'Noi'), { timeout: 15_000 }).toBeGreaterThan(newBefore);
+    await goTo(page, 'Solicitări');
+    await expect(inboxRow(page, `Live ${s}`)).toBeVisible({ timeout: 15_000 });
 
     // The author has the request open; the agent takes it, notes, answers.
     const author = await newPage(browser);

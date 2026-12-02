@@ -48,3 +48,16 @@
   color: var(--green);
   font-weight: 600;
 }
+
+/* Panou of the agent: the longest waits beside the shortcuts from 1024 px, one under the other below. */
+.panouGrid {
+  display: grid;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .panouGrid {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  }
+}

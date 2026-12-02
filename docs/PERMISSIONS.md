@@ -30,7 +30,7 @@ to end.
 |---|---|---|---|
 | Appointed | `admin_grant_support(account, reason, request)`: role `support`, an `E-` ID (the same one if it had one before) | `require_admin()` (aal2), reason required (≤ 500), clean account | `grant_support`, reason, admin's role and ID |
 | No access yet | Until the agent sets up its authenticator app, every `support_*` function answers `mfa_required` | `require_staff()` → `caller_aal() = 'aal2'` | — |
-| Works | Solicitări, Căutare, its account card, its own Cont | `require_staff()` in every `support_*` function | every search, opened card and change |
+| Works | Panou, Solicitări, Căutare, its account card, its own Cont | `require_staff()` in every `support_*` function | every search, opened card and change |
 | Suspended | `admin_set_account_suspended`: its sessions are deleted at once | trigger `profiles_end_staff_sessions`; `require_caller()` → `account_suspended` | `suspend_account` |
 | Role withdrawn | `admin_revoke_support(user, reason, request)`: back to a client account (its `E-` ID stays), sessions deleted at once | `require_admin()`, reason required; trigger `profiles_end_staff_sessions` | `revoke_support`, reason |
 | An old token | Refused by every `support_*` function: the role is read from the database at every call, and an agent's session must still exist and be younger than 1 hour (A6; 8 hours until 25 Nov 2026) | `require_staff()` → `not_allowed`, `caller_session_alive()` → `not_signed_in` | — |

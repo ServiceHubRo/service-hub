@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router-dom';
 import { MfaGate } from '../../screens/admin/MfaGate';
 import { AccountScreen as SupportAccountScreen } from '../../screens/support/AccountScreen';
+import { PanouScreen } from '../../screens/support/PanouScreen';
 import { InboxScreen } from '../../screens/requests/InboxScreen';
 import { RequestRedirect } from '../../screens/requests/RequestScreen';
 import { TextReviewsScreen } from '../../screens/requests/TextReviewsScreen';
@@ -12,6 +13,7 @@ import { ProceduresSpace } from '../../screens/procedures/ProceduresSpace';
 import { ResponsiblesScreen } from '../../screens/procedures/ResponsiblesScreen';
 import {
   SUPPORT_HELP_PATH,
+  SUPPORT_PANOU_PATH,
   SUPPORT_PROCEDURES_PATH,
   SUPPORT_REQUESTS_PATH,
   SUPPORT_SEARCH_PATH,
@@ -23,7 +25,7 @@ import { commonRoutes, rel } from './shared';
 
 /**
  * Everything under /suport, loaded only by support agents (A2): after the second step of sign-in
- * (the database refuses every support_* function without it), Solicitări, Căutare with an account's
+ * (the database refuses every support_* function without it), Panou, Solicitări, Căutare with an account's
  * card, the Help Center (A4), the procedures (A5) and the agent's own Cont.
  */
 export default function SupportApp() {
@@ -37,6 +39,7 @@ export default function SupportApp() {
         }
       >
         {commonRoutes('support', {
+          [SUPPORT_PANOU_PATH]: <PanouScreen />,
           [SUPPORT_REQUESTS_PATH]: <InboxScreen mode="support" />,
           [SUPPORT_SEARCH_PATH]: <SearchScreen />,
           [SUPPORT_HELP_PATH]: <SupportHelpScreen />,

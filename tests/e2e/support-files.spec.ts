@@ -170,6 +170,7 @@ test.describe('support files (A3b)', () => {
     // The team: the agent sees both files and answers with its own, checked the same way.
     const agentPage = await newPage(browser);
     await signInAgent(agentPage, agent);
+    await agentPage.goto('/suport/solicitari');
     await inboxRow(agentPage, title).click();
     await expect(agentPage.getByText('IMG_2026.jpg')).toBeVisible();
     await agentPage.getByLabel('Răspuns către utilizator').fill('Urmează pașii din captură.');

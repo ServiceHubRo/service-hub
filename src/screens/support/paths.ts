@@ -1,7 +1,9 @@
 /**
- * The support agent's routes (A2). Solicitări, Căutare, the Help Center (A4) and Proceduri (A5).
+ * The support agent's routes (A2). Panou, Solicitări, Căutare, the Help Center (A4) and Proceduri (A5).
  * Cont is the agent's own account.
  */
+/** Panou: the agent's overview, the first page after sign-in (Eduard, 2 Dec 2026). */
+export const SUPPORT_PANOU_PATH = '/suport/panou';
 export const SUPPORT_REQUESTS_PATH = '/suport/solicitari';
 export const SUPPORT_SEARCH_PATH = '/suport/cautare';
 /** Centrul de ajutor (A4): every published article, with the audience filter. */

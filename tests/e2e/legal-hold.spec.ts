@@ -108,7 +108,7 @@ test.describe('legal hold (A3c2a)', () => {
     // The agent: the held requests do not exist, not in the list, not by address.
     const agentPage = await newPage(browser);
     await signInAgent(agentPage, agent);
-    await expect(h1(agentPage)).toHaveText('Solicitări');
+    await expect(h1(agentPage)).toHaveText('Panou');
     await agentPage.goto('/suport/solicitari?stare=all');
     // Loaded (a list or the empty state), and neither held request in it.
     await expect(

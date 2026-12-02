@@ -18,10 +18,10 @@ describe('navigation per role (CLAUDE.md §1)', () => {
     // and Proceduri interne (A5).
     expect(NAV.admin.main.map((z) => z.children?.length ?? 0)).toEqual([0, 5, 6, 5, 11]);
   });
-  it('support agent (A2): its requests, the search, the Help Center (A4), the procedures (A5) and its own Cont', () => {
+  it('support agent (A2): Panou, its requests, the search, the Help Center (A4), the procedures (A5) and its own Cont', () => {
     // Five items in the bottom bar, like every role (CLAUDE.md §1).
-    expect(labels('support')).toEqual(['Solicitări', 'Căutare', 'Ajutor', 'Proceduri', 'Cont']);
-    expect(NAV.support.main.map((i) => translate('ro', i.labelKey))).toEqual(['Solicitări', 'Căutare', 'Centrul de ajutor', 'Proceduri interne']);
+    expect(labels('support')).toEqual(['Panou', 'Solicitări', 'Căutare', 'Ajutor', 'Cont']);
+    expect(NAV.support.main.map((i) => translate('ro', i.labelKey))).toEqual(['Panou', 'Solicitări', 'Căutare', 'Centrul de ajutor', 'Proceduri interne']);
     expect(NAV.support.base).toBe('/suport');
   });
   it('the team (admin and agents) never gets a client\'s or a shop\'s screens', () => {
@@ -38,6 +38,6 @@ describe('navigation per role (CLAUDE.md §1)', () => {
     expect(homeOf('client')).toBe('/c/cauta');
     expect(homeOf('shop')).toBe('/s/panou');
     expect(homeOf('admin')).toBe('/admin/panou');
-    expect(homeOf('support')).toBe('/suport/solicitari');
+    expect(homeOf('support')).toBe('/suport/panou');
   });
 });

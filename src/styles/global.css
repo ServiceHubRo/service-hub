@@ -17,6 +17,48 @@ html {
   overscroll-behavior-y: contain;
 }
 
+/* Scrollbars (Eduard, 2 Dec 2026): thin, rounded, no arrows, no track; amber at 45% until the pointer
+   is over them. Everywhere a page or a panel scrolls. Chrome, Edge and Safari draw it as below; Firefox
+   gets its thin bar in the same color. Tabs and chips hide theirs (their own rules, which win). */
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-track:vertical {
+  margin: 10px 0;
+}
+
+*::-webkit-scrollbar-track:horizontal {
+  margin: 0 10px;
+}
+
+*::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: var(--radius-pill);
+  background-color: var(--amber-line);
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--amber);
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--amber-line) transparent;
+  }
+}
+
 /* The phone's keyboard is open (src/lib/keyboard.ts, every platform): what is held at the bottom
    of the screen — the main button of a form, the save bar, the quote's send bar, the box to write a
    message — goes back to its place at the end of the page instead of staying behind the keyboard

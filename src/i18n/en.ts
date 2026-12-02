@@ -4821,6 +4821,13 @@ export const en: Record<MessageKey, string> = {
   'support.textReview.kind.secret': 'password or key',
   'support.dash.reviews': 'Suggestions to check: {count}',
   'support.dash.reviewsSoon': 'Due in the next 7 days: {count}',
+  // Panou of the support agent (Eduard, 2 Dec 2026)
+  'nav.support.panou': 'Dashboard',
+  'support.panou.longest': 'Waiting the longest',
+  'support.panou.longestEmpty': 'No requests are waiting for an answer.',
+  'support.panou.shortcuts': 'Shortcuts',
+  'support.panou.loadError': 'The dashboard could not be loaded.',
+  'support.inbox.pick': 'Choose a request from the list',
   'rpcError.preview_changed': 'The numbers changed since the preview. Check them again.',
   'rpcError.job_disabled': 'The job is already off.',
   'rpcError.text_review_not_found': 'The suggestion no longer exists.',
