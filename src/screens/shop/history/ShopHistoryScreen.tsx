@@ -256,7 +256,7 @@ export function ShopHistoryScreen() {
       )}
     </div>
       {anything && (
-      <div className={`${styles.controls} no-print`}>
+      <div className={`${styles.controls} ${styles.controlsAligned} no-print`}>
         <SearchField
           id="history-q"
           label={t('hist.search.label')}
@@ -270,7 +270,6 @@ export function ShopHistoryScreen() {
           clearLabel={t('hist.search.clear')}
         />
         <ChoiceFilters
-          alignToList
           groups={[
             {
               key: 'filtru',
@@ -289,38 +288,36 @@ export function ShopHistoryScreen() {
               onChange: (v) => setParam({ perioada: v === 'all' ? null : v }),
             },
           ]}
-          end={
-            shown.length > 0 ? (
-              <div className={styles.tools}>
-                {isOwner && (
-                  <Button variant="ghost" className={styles.tool} onClick={() => void downloadCsv(shown, lang, t, today)}>
-                    <Download size={18} aria-hidden="true" />
-                    {t('hist.download')}
-                  </Button>
-                )}
-                {/* SH_to_fix (26 Nov 2026): the list as a PDF in the quote's format, to save or print. */}
-                <ActionButton
-                  variant="ghost"
-                  block={false}
-                  className={styles.tool}
-                  onAction={async () => {
-                    const blob = await downloadHistoryDocument(
-                      shown.map((b) => b.id),
-                      filtersLabel,
-                      lang,
-                    );
-                    await saveFile(blob, `${lang === 'en' ? 'repair-history' : 'istoric-reparatii'}-${today}.pdf`);
-                  }}
-                  errorMessage={(e) => rpcErrorMessage(lang, e)}
-                  canRetry={canRetryRpc}
-                >
-                  <FileText size={18} aria-hidden="true" />
-                  {t('hist.pdf')}
-                </ActionButton>
-              </div>
-            ) : undefined
-          }
         />
+        {shown.length > 0 && (
+          <div className={styles.tools}>
+            {isOwner && (
+              <Button variant="ghost" className={styles.tool} onClick={() => void downloadCsv(shown, lang, t, today)}>
+                <Download size={18} aria-hidden="true" />
+                {t('hist.download')}
+              </Button>
+            )}
+            {/* SH_to_fix (26 Nov 2026): the list as a PDF in the quote's format, to save or print. */}
+            <ActionButton
+              variant="ghost"
+              block={false}
+              className={styles.tool}
+              onAction={async () => {
+                const blob = await downloadHistoryDocument(
+                  shown.map((b) => b.id),
+                  filtersLabel,
+                  lang,
+                );
+                await saveFile(blob, `${lang === 'en' ? 'repair-history' : 'istoric-reparatii'}-${today}.pdf`);
+              }}
+              errorMessage={(e) => rpcErrorMessage(lang, e)}
+              canRetry={canRetryRpc}
+            >
+              <FileText size={18} aria-hidden="true" />
+              {t('hist.pdf')}
+            </ActionButton>
+          </div>
+        )}
       </div>
       )}
     </>

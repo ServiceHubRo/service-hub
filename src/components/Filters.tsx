@@ -143,19 +143,9 @@ export interface ChoiceGroup {
  * choice is "no filter" ("Toate") and the others are the filters (Eduard, 24 Nov 2026: no panel, no
  * "Aplică"). Choices apply at once.
  */
-export function ChoiceFilters({
-  groups,
-  end,
-  alignToList = false,
-}: {
-  groups: readonly ChoiceGroup[];
-  /** Next to the dropdowns (e.g. Descarcă, Tipărește). */
-  end?: ReactNode;
-  /** Above a list with its detail beside it (page template A): from 1280 px the first filter is as wide as the list and the second starts where the detail starts (column lines, docs/ARCHITECTURE.md §17). */
-  alignToList?: boolean;
-}) {
+export function ChoiceFilters({ groups, end }: { groups: readonly ChoiceGroup[]; /** Next to the dropdowns (e.g. Descarcă, Tipărește). */ end?: ReactNode }) {
   return (
-    <div data-ui="choice-filters" className={`${styles.choices} ${alignToList ? styles.alignToList : ''}`}>
+    <div data-ui="choice-filters" className={styles.choices}>
       {groups.map((g) => (
         <SelectField
           key={g.key}
