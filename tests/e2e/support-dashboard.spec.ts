@@ -183,6 +183,21 @@ test.describe('support dashboard (A3c1)', () => {
     await expect(longest.getByRole('listitem').first()).toContainText(db.oldest.title);
     await expect(longest.getByRole('listitem').first()).toContainText(/Fără răspuns de \d+ (h|zile)/);
     await expectNoHorizontalScroll(page);
+    if (desktop()) {
+      // Column lines (docs/ARCHITECTURE.md §17): the two blocks under the counters split on the line between
+      // the third and the fourth tile, and end where the first and the fifth tile end.
+      const box = async (l: ReturnType<Page['locator']>) => (await l.boundingBox())!;
+      const third = await box(tile(page, 'Ale mele'));
+      const fourth = await box(tile(page, 'Escaladate'));
+      const fifth = await box(tile(page, 'Fără răspuns peste 24 h'));
+      const first = await box(tile(page, 'Noi'));
+      const main = await box(page.getByRole('region', { name: 'Așteaptă cel mai mult' }));
+      const side = await box(page.getByRole('region', { name: 'Scurtături' }));
+      expect(Math.abs(main.x - first.x), 'the list starts at the first tile').toBeLessThanOrEqual(1);
+      expect(Math.abs(main.x + main.width - (third.x + third.width)), 'the list ends where the third tile ends').toBeLessThanOrEqual(1);
+      expect(Math.abs(side.x - fourth.x), 'the shortcuts start where the fourth tile starts').toBeLessThanOrEqual(1);
+      expect(Math.abs(side.x + side.width - (fifth.x + fifth.width)), 'the shortcuts end where the fifth tile ends').toBeLessThanOrEqual(1);
+    }
     await shot(page, 'a3c1-dashboard', name());
 
     // A counter opens Solicitări with its filter.

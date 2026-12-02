@@ -45,7 +45,7 @@ export function PanouScreen() {
         <>
           <SupportCounters counts={state.data.counts} listPath={SUPPORT_REQUESTS_PATH} />
           <div className={styles.panouGrid}>
-            <section className={adminStyles.section} aria-labelledby="panou-longest">
+            <section className={`${adminStyles.section} ${styles.panouMain}`} aria-labelledby="panou-longest">
               <h2 id="panou-longest" className={adminStyles.sectionTitle}>
                 {t('support.panou.longest')}
               </h2>
@@ -59,7 +59,7 @@ export function PanouScreen() {
                 </ListRows>
               )}
             </section>
-            <section className={adminStyles.section} aria-labelledby="panou-shortcuts">
+            <section className={`${adminStyles.section} ${styles.panouSide}`} aria-labelledby="panou-shortcuts">
               <h2 id="panou-shortcuts" className={adminStyles.sectionTitle}>
                 {t('support.panou.shortcuts')}
               </h2>

@@ -412,6 +412,7 @@ input:focus-visible + .attachButton {
 @media (min-width: 1024px) {
   .dashboard .dashStats {
     grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--col-gap);
   }
 }
 
