@@ -217,6 +217,7 @@ export const en: Record<MessageKey, string> = {
   'auth.termsAfter': '.',
   'auth.backToForm': 'Back to the form',
   'auth.backToSignIn': 'Back to sign in',
+  'auth.emailConfirmed': 'Your email is confirmed. Sign in with your email and password.',
   'auth.linkExpired': 'The link expired or was already used. Sign in with your email and password; a new link is sent if needed.',
   'auth.unconfirmed': '{email} is not confirmed yet. Open the link in the confirmation email or ask for a new one.',
   'auth.resend': 'Resend the email',

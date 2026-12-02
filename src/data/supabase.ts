@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { isSignupConfirmation } from '../lib/authLink';
 import { fetchWithTimeout } from '../lib/fetchTimeout';
 import { sessionStorageForAuth } from '../lib/remember';
 import { checkSupabaseConfig } from '../lib/supabaseConfig';
@@ -17,6 +18,21 @@ function readAuthLinkError(): string | null {
   return params.get('error_code') ?? params.get('error');
 }
 let pendingLinkError: string | null = readAuthLinkError();
+
+/**
+ * The address holds the link that confirms a new account: the session in it is not taken (see
+ * `isSignupConfirmation`), the address is cleaned, and the first screen tells the person to sign in.
+ */
+let pendingEmailConfirmed = typeof window !== 'undefined' && isSignupConfirmation(window.location.hash);
+const takeSessionFromAddress = !pendingEmailConfirmed;
+if (pendingEmailConfirmed) window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+
+/** Whether the person just confirmed their email through the link, handed out once. */
+export function takeEmailConfirmed(): boolean {
+  const value = pendingEmailConfirmed;
+  pendingEmailConfirmed = false;
+  return value;
+}
 
 /** An email-link error that reached the phone app through its own link (T20, NativeBridge). */
 export function setAuthLinkError(code: string): void {
@@ -46,7 +62,7 @@ export const supabase: SupabaseClient<Database> | null =
           storage: sessionStorageForAuth,
           persistSession: true,
           autoRefreshToken: true,
-          detectSessionInUrl: true,
+          detectSessionInUrl: takeSessionFromAddress,
         },
         // A8: a database or sign-in request with no answer fails after 30 s like a lost connection,
         // instead of leaving a screen loading or a button spinning (src/lib/fetchTimeout.ts).

@@ -215,6 +215,7 @@ export const ro = {
   'auth.termsAfter': '.',
   'auth.backToForm': 'Înapoi la formular',
   'auth.backToSignIn': 'Înapoi la autentificare',
+  'auth.emailConfirmed': 'Adresa de email a fost confirmată. Intră în cont cu emailul și parola.',
   'auth.linkExpired': 'Linkul a expirat sau a fost folosit. Intră cu emailul și parola; la nevoie primești alt link.',
   'auth.unconfirmed': 'Adresa {email} nu este confirmată încă. Deschide linkul din emailul de confirmare sau cere altul.',
   'auth.resend': 'Retrimite emailul',

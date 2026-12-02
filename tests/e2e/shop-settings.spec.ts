@@ -328,6 +328,9 @@ test.describe('shop settings', () => {
     await expect(guest).toHaveURL(/\/confirma-email$/);
     const { link: confirm } = await latestEmail(colleague, /confirm/i);
     await guest.goto(confirm);
+    // The confirmation link sends to sign-in (Eduard, 2 Dec 2026), not into the account.
+    await expect(guest).toHaveURL(/\/intra$/);
+    await signIn(guest, colleague, PASSWORD);
     await expect(guest).toHaveURL(/\/s\/panou$/);
     await openAccount(guest);
     await expect(guest.getByText('Atelier Test · Brașov')).toBeVisible();
