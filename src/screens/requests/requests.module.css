@@ -79,35 +79,73 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 8px 24px;
+  gap: 8px 12px;
+}
+
+/* Under 1280 px the title, the first filter and the other three simply share the line. */
+.topLeft {
+  display: contents;
 }
 
 .topTitle {
   flex-shrink: 0;
+  margin-right: 12px;
   /* On the fields' baseline: the title's own height is more than a field's. */
   line-height: 1.1;
 }
 
-.filtersRow {
-  flex: 1 1 560px;
+.topLeft > [data-ui='select'] {
+  flex: 1 1 140px;
+}
+
+.filtersRest {
+  flex: 3 1 420px;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--col-gap);
   min-width: 0;
 }
 
-.filtersRow [data-ui='select'] {
+.top [data-ui='select'] {
   --field-max: none;
   gap: 2px;
+  min-width: 0;
 }
 
-.filtersRow [data-ui='select'] label {
+.top [data-ui='select'] label {
   font-size: 12px;
 }
 
-.filtersRow select {
+.top select {
   min-height: var(--tap);
   padding-block: 10px;
+}
+
+/* From 1280 px the line has the list's and the detail's columns (column lines, docs/ARCHITECTURE.md
+   §17): the title and the first filter fill the list's width, the other three the detail's, so the
+   split between the first and the second filter is the split between the list and the chosen request. */
+@media (min-width: 1280px) {
+  .top {
+    display: grid;
+    grid-template-columns: var(--list-w) minmax(0, 1fr);
+    column-gap: var(--space-6);
+    align-items: end;
+  }
+
+  .topLeft {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .topTitle {
+    margin-right: 0;
+  }
+
+  .filtersRest {
+    flex: none;
+  }
 }
 
 /* Nothing chosen beside the list: the prompt in the middle of the panel. */

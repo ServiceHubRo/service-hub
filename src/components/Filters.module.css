@@ -211,6 +211,21 @@
   margin-left: 0;
 }
 
+/* Above a list and its detail: the first filter over the list, the second over the detail, the end of
+   the row at the right edge. */
+@media (min-width: 1280px) {
+  .alignToList {
+    display: grid;
+    grid-template-columns: var(--list-w) minmax(0, var(--list-w)) minmax(0, 1fr);
+    column-gap: var(--space-6);
+  }
+
+  .alignToList .choicesEnd {
+    justify-self: end;
+    margin-left: 0;
+  }
+}
+
 @media (max-width: 599px) {
   .choicesEnd {
     flex: 1 1 100%;

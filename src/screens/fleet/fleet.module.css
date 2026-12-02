@@ -872,7 +872,8 @@
   list-style: none;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
-  gap: 8px;
+  /* The filters above use the same gap, so the splits between tiles and between filters line up. */
+  gap: var(--col-gap);
 }
 
 .summaryItem {

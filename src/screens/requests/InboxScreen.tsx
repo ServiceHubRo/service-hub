@@ -75,9 +75,9 @@ export function InboxScreen({ mode }: { mode: 'support' | 'admin' }) {
   const data = inbox.state.status === 'ready' ? inbox.state.data : null;
   const empty = ready && data !== null && !Object.values(data.dashboard.counts).some((n) => n > 0) && data.items.length === 0;
 
-  const filterFields = (
-    <>
+  const fields = [
       <SelectField
+        key="owner"
         label={t('support.filter.owner')}
         value={filters.owner}
         onChange={(e) => setFilter('owner', e.target.value)}
@@ -88,8 +88,9 @@ export function InboxScreen({ mode }: { mode: 'support' | 'admin' }) {
           { value: 'escalated', label: t('support.filter.owner.escalated') },
           ...staff.map((s) => ({ value: s.id, label: [s.display_id, s.name].filter(Boolean).join(' · ') })),
         ]}
-      />
+      />,
       <SelectField
+        key="status"
         label={t('support.filter.status')}
         value={filters.status}
         onChange={(e) => setFilter('status', e.target.value as RequestFilters['status'])}
@@ -98,8 +99,9 @@ export function InboxScreen({ mode }: { mode: 'support' | 'admin' }) {
           { value: 'all', label: t('support.filter.status.all') },
           ...REQUEST_STATUSES.map((s) => ({ value: s, label: t(`support.staffStatus.${s}`) })),
         ]}
-      />
+      />,
       <SelectField
+        key="category"
         label={t('support.filter.category')}
         value={filters.category}
         onChange={(e) => setFilter('category', e.target.value)}
@@ -107,8 +109,9 @@ export function InboxScreen({ mode }: { mode: 'support' | 'admin' }) {
           { value: 'all', label: t('support.filter.category.all') },
           ...categories.map((c) => ({ value: c.key, label: lang === 'en' ? c.name_en : c.name_ro })),
         ]}
-      />
+      />,
       <SelectField
+        key="age"
         label={t('support.filter.age')}
         value={filters.age}
         onChange={(e) => setFilter('age', e.target.value as RequestFilters['age'])}
@@ -117,25 +120,28 @@ export function InboxScreen({ mode }: { mode: 'support' | 'admin' }) {
           { value: '24', label: t('support.filter.age.24') },
           { value: '48', label: t('support.filter.age.48') },
         ]}
-      />
-    </>
-  );
+      />,
+  ];
 
-  // Beside the list (from 1024 px) the title and the four filters stand on one line; below, as before:
-  // the title and its line, the filters two by two.
+  // Beside the list (from 1024 px) the title and the four filters stand on one line; from 1280 px the
+  // first filter ends where the list ends and the other three stand over the chosen request (column
+  // lines, docs/ARCHITECTURE.md §17); below, as before: the title and its line, the filters two by two.
   const showFilters = ready && data && !empty;
   const header = (
     <>
       {zoneBack && <BackLink to={zoneBack.to} label={t(zoneBack.label)} />}
       {wide ? (
         <div className={styles.top}>
-          <h1 className={styles.topTitle}>{t('support.requests.title')}</h1>
-          {showFilters && <div className={styles.filtersRow}>{filterFields}</div>}
+          <div className={styles.topLeft}>
+            <h1 className={styles.topTitle}>{t('support.requests.title')}</h1>
+            {showFilters && fields[0]}
+          </div>
+          {showFilters && <div className={styles.filtersRest}>{fields.slice(1)}</div>}
         </div>
       ) : (
         <>
           <PageHeader title={t('support.requests.title')} subtitle={t('support.inbox.desc')} />
-          {showFilters && <div className={styles.filters}>{filterFields}</div>}
+          {showFilters && <div className={styles.filters}>{fields}</div>}
         </>
       )}
     </>

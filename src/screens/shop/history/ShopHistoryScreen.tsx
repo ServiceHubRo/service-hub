@@ -270,6 +270,7 @@ export function ShopHistoryScreen() {
           clearLabel={t('hist.search.clear')}
         />
         <ChoiceFilters
+          alignToList
           groups={[
             {
               key: 'filtru',
