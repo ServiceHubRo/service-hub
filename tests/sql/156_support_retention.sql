@@ -159,8 +159,10 @@ select test.eq(test.status(current_setting('test.r1')::uuid), 'in_progress', 'ta
 select test.moved('taking it (New → In progress)', false);
 select public.support_add_note(current_setting('test.r1')::uuid, 'Notă internă de test', test.rid());
 select test.moved('an internal note', false);
+select test.login(test.id('admin'));
 select public.support_assign_request(current_setting('test.r1')::uuid, test.id('admin'), test.rid());
-select test.moved('assigning it', false);
+select test.moved('assigning it (the admin)', false);
+select test.as_agent();
 select public.support_escalate_request(current_setting('test.r1')::uuid, 'Escaladare pentru verificarea plății', test.rid());
 select test.moved('escalating it', false);
 select test.login(test.id('admin'));

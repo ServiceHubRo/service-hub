@@ -127,6 +127,7 @@ select set_config('test.t0', test.changed(current_setting('test.req')::uuid, 'au
 select set_config('test.k0', test.changed(current_setting('test.req')::uuid, 'team')::text, true);
 select test.as_ag();
 select public.support_add_note(current_setting('test.req')::uuid, 'Verific jurnalul de erori', test.rid());
+select test.login(test.id('admin'));
 select public.support_assign_request(current_setting('test.req')::uuid, test.id('admin'), test.rid());
 select test.logout();
 select test.eq(test.changed(current_setting('test.req')::uuid, 'author'), current_setting('test.t0')::timestamptz,

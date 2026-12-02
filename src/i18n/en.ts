@@ -4583,6 +4583,7 @@ export const en: Record<MessageKey, string> = {
   'rpcError.request_not_found': 'The request does not exist.',
   'rpcError.request_invalid': 'Complete the request fields.',
   'rpcError.request_closed': 'The request is closed.',
+  'rpcError.request_assigned': 'Another team member has this request. Only the administrator can give it to someone else.',
   'rpcError.request_escalated': 'The request is escalated. Only the administrator can change it.',
   'rpcError.limit_support_messages': 'The limit of {limit} messages an hour was reached. Try again later.',
   'rpcError.assignee_invalid': 'The person chosen is not on the support team.',

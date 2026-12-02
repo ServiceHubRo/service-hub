@@ -250,9 +250,24 @@ select test.fails(format($$select public.support_set_request_status(%L, 'new', t
   'nor new again');
 
 -- ------------------------------------------------------------------ assigning
+-- Giving a request to someone is the admin's (Eduard, 2 Dec 2026); an agent takes requests for self.
+select test.fails(format($$select public.support_assign_request(%L, %L, test.rid())$$, current_setting('test.req2'), current_setting('test.ag2')),
+  'not_allowed', 'an agent does not give a request to anyone');
+select test.fails(format($$select public.support_assign_request(%L, %L, test.rid())$$, current_setting('test.req2'), current_setting('test.ag1')),
+  'not_allowed', 'not even to self (that is „Preia”)');
+select test.eq(r->>'assigned_to', current_setting('test.ag1'), 'an agent takes a request nobody has')
+from public.support_take_request(current_setting('test.req2')::uuid, test.rid()) r;
+select test.as_ag2();
+select test.fails(format($$select public.support_take_request(%L, test.rid())$$, current_setting('test.req2')),
+  'request_assigned', 'nor takes it from a colleague who has it');
+select test.login(test.id('admin'));
 select test.fails(format($$select public.support_assign_request(%L, %L, test.rid())$$, current_setting('test.req2'), test.id('client_b')),
   'assignee_invalid', 'never to a client');
-select test.eq(r->>'assigned_to', current_setting('test.ag2'), 'to another agent')
+select test.eq(r->>'assigned_to', current_setting('test.ag2'), 'the admin gives it to another agent')
+from public.support_assign_request(current_setting('test.req2')::uuid, current_setting('test.ag2')::uuid, test.rid()) r;
+select test.eq(r->>'assigned_to', test.id('admin')::text, 'and may take it back')
+from public.support_take_request(current_setting('test.req2')::uuid, test.rid()) r;
+select test.eq(r->>'assigned_to', current_setting('test.ag2'), 'and give it again')
 from public.support_assign_request(current_setting('test.req2')::uuid, current_setting('test.ag2')::uuid, test.rid()) r;
 
 -- ------------------------------------------------------------------ escalation
@@ -294,7 +309,7 @@ select test.ok(assigned_to is null and escalated_by = current_setting('test.ag2'
 from public.suggestions where id = current_setting('test.req2')::uuid;
 
 select test.login(test.id('client_a'));
-select test.eq(r->>'status', 'new', 'the author sees no difference')
+select test.eq(r->>'status', 'in_progress', 'the author sees no difference (taken, then escalated)')
 from public.get_my_support_request(current_setting('test.req2')::uuid) r;
 select test.ok(r::text not like '%Posibil cont compromis%', 'and never the reason')
 from public.my_support_requests() r;

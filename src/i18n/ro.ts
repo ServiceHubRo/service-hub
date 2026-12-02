@@ -4582,6 +4582,7 @@ export const ro = {
   'rpcError.request_not_found': 'Solicitarea nu există.',
   'rpcError.request_invalid': 'Completează câmpurile solicitării.',
   'rpcError.request_closed': 'Solicitarea este închisă.',
+  'rpcError.request_assigned': 'Solicitarea este preluată de alt coleg. Doar administratorul o poate da altcuiva.',
   'rpcError.request_escalated': 'Solicitarea este escaladată. Doar administratorul o poate modifica.',
   'rpcError.limit_support_messages': 'Limita de {limit} mesaje pe oră a fost atinsă. Încearcă mai târziu.',
   'rpcError.assignee_invalid': 'Persoana aleasă nu face parte din echipa de suport.',
