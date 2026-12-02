@@ -52,6 +52,7 @@
 /* Panou of the agent: the longest waits beside the shortcuts from 1024 px, one under the other below. */
 .panouGrid {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
   align-items: start;
 }

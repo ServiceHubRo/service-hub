@@ -107,7 +107,7 @@
 
 .filtersRow select {
   min-height: var(--tap);
-  padding-block: 0;
+  padding-block: 10px;
 }
 
 /* Nothing chosen beside the list: the prompt in the middle of the panel. */

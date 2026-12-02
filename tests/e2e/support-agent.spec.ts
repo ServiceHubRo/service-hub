@@ -216,7 +216,7 @@ test.describe('support agent (A2)', () => {
     expect(secret).toMatch(/^[A-Z2-7]{16,}$/);
     await agentPage.getByLabel('Codul de 6 cifre').fill(totp(secret));
     await agentPage.getByRole('button', { name: 'Activează' }).click();
-    await expect(h1(agentPage)).toHaveText('Solicitări');
+    await expect(h1(agentPage)).toHaveText('Panou');
     const oldToken = await appToken(agentPage);
     expect((await rpc(oldToken, 'support_list_suggestions', {})).ok).toBe(true);
 
