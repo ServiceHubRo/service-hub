@@ -123,27 +123,24 @@ export function InboxScreen({ mode }: { mode: 'support' | 'admin' }) {
       />,
   ];
 
-  // Beside the list (from 1024 px) the title and the four filters stand on one line; from 1280 px the
-  // first filter ends where the list ends and the other three stand over the chosen request (column
-  // lines, docs/ARCHITECTURE.md §17); below, as before: the title and its line, the filters two by two.
+  // Like every list screen: the title and its line, then the filters. Beside the list (from 1024 px)
+  // the four filters stand on one row; from 1280 px the first is as wide as the list and the other three
+  // stand over the chosen request, so the split between them is the split between the list and the
+  // request (column lines, docs/ARCHITECTURE.md §17). Below 1024 px the filters stand two by two.
   const showFilters = ready && data && !empty;
   const header = (
     <>
       {zoneBack && <BackLink to={zoneBack.to} label={t(zoneBack.label)} />}
-      {wide ? (
-        <div className={styles.top}>
-          <div className={styles.topLeft}>
-            <h1 className={styles.topTitle}>{t('support.requests.title')}</h1>
-            {showFilters && fields[0]}
+      <PageHeader title={t('support.requests.title')} subtitle={t('support.inbox.desc')} />
+      {showFilters &&
+        (wide ? (
+          <div className={styles.top}>
+            {fields[0]}
+            <div className={styles.filtersRest}>{fields.slice(1)}</div>
           </div>
-          {showFilters && <div className={styles.filtersRest}>{fields.slice(1)}</div>}
-        </div>
-      ) : (
-        <>
-          <PageHeader title={t('support.requests.title')} subtitle={t('support.inbox.desc')} />
-          {showFilters && <div className={styles.filters}>{fields}</div>}
-        </>
-      )}
+        ) : (
+          <div className={styles.filters}>{fields}</div>
+        ))}
     </>
   );
 
