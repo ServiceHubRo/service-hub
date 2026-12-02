@@ -73,20 +73,19 @@
   }
 }
 
-/* Solicitări beside its list (from 1024 px): the four filters on one row under the title (Eduard,
-   2 Dec 2026). The labels stay above the fields, small; the fields keep the 44 px tap height. */
+/* Solicitări beside its list (from 1024 px): the filters under the title (Eduard, 2 Dec 2026). The labels
+   stay above the fields, small; the fields keep the 44 px tap height. From 1024 to 1279 px the request
+   beside the list is narrow, so the four filters stand two by two over the list itself. */
 .top {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
-  column-gap: var(--col-gap);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--col-gap);
+  max-width: var(--list-w);
   align-items: end;
 }
 
 .filtersRest {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--col-gap);
-  min-width: 0;
+  display: contents;
 }
 
 .top [data-ui='select'] {
@@ -110,6 +109,14 @@
   .top {
     grid-template-columns: var(--list-w) minmax(0, 1fr);
     column-gap: var(--space-6);
+    max-width: none;
+  }
+
+  .filtersRest {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--col-gap);
+    min-width: 0;
   }
 }
 
