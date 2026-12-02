@@ -127,9 +127,11 @@ async function freeSlot(client: string, shopId: string, count: number): Promise<
 
 /** A booking taken all the way to "done" (or to a refused quote), through the real functions. */
 async function job(shop: string, client: string, shopId: string, at: { date: string; slot: string }, accept: boolean, km: number) {
-  // A plate of its own per shop: the odometer is checked against every earlier job on a plate.
-  // Digits from the shop's id (a plate needs one, M7) and letters from it: one plate per shop.
-  const plate = `BV ${10 + (parseInt(shopId.slice(0, 2), 16) % 90)} ${shopId.slice(2, 5).toUpperCase().replace(/[^A-Z]/g, 'X')}`;
+  // A plate of its own per shop: the odometer is checked against every earlier job on a plate, whoever
+  // made it (a plate shared with another test's shop broke this test once: odometer_lower). Two digits
+  // and three letters from the shop's id, each hex digit its own letter: 90 × 4,096 plates.
+  const letters = Array.from(shopId.slice(2, 5), (h) => 'ABCDEFGHJKLMNPRS'[parseInt(h, 16)]).join('');
+  const plate = `BV ${10 + (parseInt(shopId.slice(0, 2), 16) % 90)} ${letters}`;
   const b = await rpcAs<{ id: string }>(client, 'create_booking', {
     p_shop_id: shopId,
     p_service_id: 'frane',
