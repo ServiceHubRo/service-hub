@@ -74,8 +74,9 @@
 }
 
 /* Solicitări beside its list (from 1024 px): the filters under the title (Eduard, 2 Dec 2026). The labels
-   stay above the fields, small; the fields keep the 44 px tap height. From 1024 to 1279 px the request
-   beside the list is narrow, so the four filters stand two by two over the list itself. */
+   stay above the fields, small; the fields keep the 44 px tap height. Fields of one row are equally wide
+   (docs/MODEL_DE_FOLOSIRE.md F1, tested), so from 1280 px the four stand in one row of four equal columns
+   and from 1024 to 1279 px two by two over the list, where the request beside it is narrow. */
 .top {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -103,20 +104,10 @@
   padding-block: 10px;
 }
 
-/* From 1280 px the row has the list's and the detail's columns (column lines, docs/ARCHITECTURE.md §17):
-   the first filter is as wide as the list, the other three fill the chosen request's width. */
 @media (min-width: 1280px) {
   .top {
-    grid-template-columns: var(--list-w) minmax(0, 1fr);
-    column-gap: var(--space-6);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     max-width: none;
-  }
-
-  .filtersRest {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--col-gap);
-    min-width: 0;
   }
 }
 

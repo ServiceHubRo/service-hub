@@ -123,10 +123,9 @@ export function InboxScreen({ mode }: { mode: 'support' | 'admin' }) {
       />,
   ];
 
-  // Like every list screen: the title and its line, then the filters. Beside the list (from 1024 px)
-  // the four filters stand on one row; from 1280 px the first is as wide as the list and the other three
-  // stand over the chosen request, so the split between them is the split between the list and the
-  // request (column lines, docs/ARCHITECTURE.md §17). Below 1024 px the filters stand two by two.
+  // Like every list screen: the title and its line, then the filters. Fields of one row are equally wide
+  // (docs/MODEL_DE_FOLOSIRE.md F1): beside the list the four stand in one row from 1280 px and two by two
+  // over the list from 1024 to 1279 px; on a phone and a tablet two by two.
   const showFilters = ready && data && !empty;
   const header = (
     <>
