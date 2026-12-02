@@ -107,6 +107,8 @@ test.describe('support requests (A3a)', () => {
     await expect(detailPane(agentPage).getByText('Fără responsabil').first()).toBeVisible();
     await agentPage.getByRole('button', { name: 'Preia solicitarea' }).click();
     await expect(detailPane(agentPage).getByText(`${agent.displayId} · Maria Pop`).first()).toBeVisible();
+    // An agent takes requests for self; giving one to someone is the admin's (Eduard, 2 Dec 2026).
+    await expect(agentPage.getByRole('button', { name: 'Atribuie', exact: true })).toHaveCount(0);
     await agentPage.getByLabel('Notă nouă').fill(`${note} clientul are Android 10`);
     await agentPage.getByRole('button', { name: 'Adaugă nota' }).click();
     await expect(detailPane(agentPage).getByText(note, { exact: false })).toBeVisible();
@@ -227,6 +229,8 @@ test.describe('support requests (A3a)', () => {
     await adminPage.getByRole('button', { name: 'Returnează echipei' }).last().click();
     await expect(detailPane(adminPage).getByText(/^Escaladată de/)).toHaveCount(0);
     await expect(detailPane(adminPage).getByText(`${agent.displayId} · Maria Pop`).first()).toBeVisible();
+    // The admin gives requests to people (and takes them from a colleague).
+    await expect(adminPage.getByRole('button', { name: 'Atribuie', exact: true })).toBeVisible();
     await expectAccessible(adminPage, 'Solicitare (admin)');
 
     // Given back: the agent works on it again.

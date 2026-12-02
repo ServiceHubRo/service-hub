@@ -58,7 +58,8 @@ key) plus `actor_role` and `actor_display_id`, filled by a trigger at insert, so
 | **Subscriptions, payments, invoices, fiscal data** | — | owner | per right (company plan) | ❌ | ✅ |
 | **Reviews and ranking** (moderate, remove) | ❌ | reply, report | — | ❌ | ✅ |
 | **Support requests** (A3a): write, read own conversation | ✅ own | ✅ own (its shop's bookings linkable) | ✅ (as a client) | — | — |
-| Support requests: list, take, assign, answer, set the state | — | — | — | ✅ (not an escalated one) | ✅ |
+| Support requests: list, take (for self; not one a colleague has), answer, set the state | — | — | — | ✅ (not an escalated one) | ✅ (also takes from a colleague) |
+| Support requests: **assign to another person** (`support_assign_request`) | — | — | — | ❌ (`not_allowed`; Eduard, 2 Dec 2026) | ✅ |
 | Escalate a request (reason required) | — | — | — | ✅ | — |
 | Give an escalated request back (reason required) | — | — | — | ❌ | ✅ |
 | **Internal notes** of a request | ❌ (no grant, no policy, no function) | ❌ | ❌ | ✅ read and write (read only when escalated) | ✅ |
@@ -184,7 +185,8 @@ key) plus `actor_role` and `actor_display_id`, filled by a trigger at insert, so
 | `admin_revoke_support(user, reason, request)` | admin | `{id, role: 'client'}` | `reason_required`, `reason_too_long`, `not_found` |
 | `support_list_requests()`, `support_list_staff()` (A3a) | agent, admin | the requests, open first; the team | — |
 | `support_get_request(id)` | agent, admin (logged) | request, author card, booking reference, messages with their author, notes, escalation | `request_not_found` |
-| `support_take_request`, `support_assign_request`, `support_reply_request`, `support_add_note`, `support_set_request_status` | agent, admin | — | `request_escalated` (agent), `request_closed`, `status_invalid`, `assignee_invalid`, `request_invalid` |
+| `support_take_request`, `support_reply_request`, `support_add_note`, `support_set_request_status` | agent, admin | — | `request_escalated` (agent), `request_closed`, `status_invalid`, `request_assigned` (take: an agent cannot take a request an active colleague has), `request_invalid` |
+| `support_assign_request(id, assignee, request)` | **admin only** (an agent: `not_allowed`) | `{id, assigned_to}` | `request_escalated`, `request_closed`, `assignee_invalid`, `request_invalid` |
 | `support_escalate_request(id, reason, request)` | agent | `{id, escalated}` | `not_allowed` (admin), `reason_required`, `request_escalated` |
 | `admin_return_request(id, reason, request)` | admin | `{id, escalated: false, assigned_to}` | `reason_required`, `wrong_status` |
 | `my_support_requests()`, `get_my_support_request(id)`, `create_support_request(...)`, `reply_my_support_request(...)` | client, shop (suspended included) | own requests only, never notes or who answered | `request_not_found`, `request_invalid`, `request_closed`, `booking_not_found`, `limit_suggestions`, `limit_support_messages` |

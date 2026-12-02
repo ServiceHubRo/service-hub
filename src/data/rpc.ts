@@ -148,6 +148,7 @@ export const RPC_ERROR_CODES = [
   'reply_too_long',
   'report_reason_invalid',
   'report_void',
+  'request_assigned',
   'request_closed',
   'request_escalated',
   'request_id_required',

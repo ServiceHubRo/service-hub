@@ -202,7 +202,7 @@ export function RequestDetail({ mode, requestId, onChanged }: { mode: 'support' 
           <dt>{t('support.detail.responsible')}</dt>
           <dd>{r.assigned ? staffName(r.assigned) : t('support.inbox.unassigned')}</dd>
         </dl>
-        {editable && <Responsible request={r} me={me} staff={staff} onDone={refresh} />}
+        {editable && <Responsible request={r} me={me} staff={staff} admin={mode === 'admin'} onDone={refresh} />}
       </Card>
 
       {/* A5: the team's procedures for this kind of request, read in place. */}
@@ -287,14 +287,21 @@ function HoldSection({ request, onDone }: { request: StaffRequestDetail; onDone:
   );
 }
 
-function Responsible({ request, me, staff, onDone }: { request: StaffRequestDetail; me: string; staff: StaffRef[]; onDone: () => Promise<void> }) {
+/**
+ * Who is responsible. An agent takes a request nobody has, or one already theirs; giving a request
+ * to someone, or taking it from a colleague, is the admin's (Eduard, 2 Dec 2026).
+ */
+function Responsible({ request, me, staff, admin, onDone }: { request: StaffRequestDetail; me: string; staff: StaffRef[]; admin: boolean; onDone: () => Promise<void> }) {
   const { t, lang } = useI18n();
   const others = staff.filter((s) => s.id !== request.assigned?.id);
   const [to, setTo] = useState(others[0]?.id ?? '');
   const chosen = others.some((s) => s.id === to) ? to : (others[0]?.id ?? '');
+  const canTake = request.assigned?.id !== me && (admin || !request.assigned);
+  const canGive = admin && others.length > 0;
+  if (!canTake && !canGive) return null;
   return (
     <div className={styles.actions} style={{ marginTop: 12 }}>
-      {request.assigned?.id !== me && (
+      {canTake && (
         <ActionButton
           variant="secondary"
           block={false}
@@ -308,7 +315,7 @@ function Responsible({ request, me, staff, onDone }: { request: StaffRequestDeta
           {t('support.detail.take')}
         </ActionButton>
       )}
-      {others.length > 0 && (
+      {canGive && (
         <>
           <SelectField
             className={styles.assignPick}

@@ -178,6 +178,15 @@ test.describe('with accounts', () => {
     const { link } = await latestEmail(email, /confirm/i);
     expect(link).toContain('/auth/v1/verify');
     await page.goto(link);
+    // The link only confirms the email: the person is not signed in by it but sent to sign in
+    // (Eduard, 2 Dec 2026), and then signs in with the password.
+    await expect(page).toHaveURL(/\/intra$/);
+    await expect(page.getByText('Adresa de email a fost confirmată.')).toBeVisible();
+    expect(await page.evaluate(() => Object.keys(localStorage).concat(Object.keys(sessionStorage)).filter((k) => /auth-token/.test(k)))).toEqual([]);
+    expect(page.url()).not.toContain('access_token');
+    await expectNoHorizontalScroll(page);
+    await shot(page, 'auth-email-confirmed', name());
+    await signIn(page, email, PASSWORD);
   }
 
   test('client: a phone from another country, picked with its prefix, kept and edited in Cont', async ({ page }) => {

@@ -4,6 +4,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { setAuthLinkError, supabase } from '../data/supabase';
+import { isSignupConfirmation } from '../lib/authLink';
 import { IS_NATIVE, hasNavButtons, parseAppLink } from '../lib/native';
 
 /**
@@ -63,6 +64,11 @@ export function NativeBridge() {
       const error = link.params.get('error_code') ?? link.params.get('error');
       const access = link.params.get('access_token');
       const refresh = link.params.get('refresh_token');
+      if (!error && access && isSignupConfirmation(link.params.toString())) {
+        // A new account's email is confirmed: no session from the link, to sign in.
+        navigate('/intra', { replace: true, state: { emailConfirmed: true } });
+        return;
+      }
       if (error) setAuthLinkError(error);
       else if (access && refresh && supabase) {
         const { error: sessionError } = await supabase.auth.setSession({ access_token: access, refresh_token: refresh });

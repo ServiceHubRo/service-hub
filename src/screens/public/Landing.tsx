@@ -29,7 +29,7 @@ import { buttonClass } from '../../components/buttonClass';
 import { LogoTile } from '../../components/LogoTile';
 import { Wordmark } from '../../components/Wordmark';
 import { fetchPublicPricing, type PublicPricing } from '../../data/pricing';
-import { takeAuthLinkError } from '../../data/supabase';
+import { takeAuthLinkError, takeEmailConfirmed } from '../../data/supabase';
 import { useI18n } from '../../i18n/context';
 import { formatRating } from '../../i18n/format';
 import type { MessageKey } from '../../i18n/ro';
@@ -86,6 +86,7 @@ export function Landing() {
   const state = location.state as { accountDeleted?: boolean; leaving?: boolean } | null;
   const accountDeleted = state?.accountDeleted;
   const [linkError] = useState(takeAuthLinkError);
+  const [emailConfirmed] = useState(takeEmailConfirmed);
   useDocumentTitle(t('landing.title'));
   // The page's motion starts once the session check is over, as when the page is drawn only then:
   // on the page drawn at build time (T46) the check runs with the page already on screen, and an
@@ -101,6 +102,10 @@ export function Landing() {
 
   // Arrived drawn at build time (T46): the page stays while the session is checked.
   if (session.status === 'loading' && !fromPrerenderedPage()) return <LoadingScreen />;
+  // The link that confirms a new account: no session was taken from it; to sign in (Eduard, 2 Dec 2026).
+  if (emailConfirmed && session.status === 'signedOut') {
+    return <Navigate to="/intra" replace state={{ emailConfirmed: true }} />;
+  }
   // Just logged out (the session ends a moment after we arrive): stay here.
   if (session.status === 'signedIn' && session.role && !state?.leaving) {
     return <Navigate to={homeOf(session.role)} replace />;

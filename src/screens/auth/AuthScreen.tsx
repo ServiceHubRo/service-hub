@@ -20,6 +20,8 @@ export interface AuthLocationState {
   from?: string;
   /** An email link turned out expired or already used. */
   linkError?: boolean;
+  /** The email of a new account was just confirmed through its link: sign in. */
+  emailConfirmed?: boolean;
 }
 
 /**
@@ -59,6 +61,7 @@ export function AuthScreen({ tab }: { tab: AuthTab }) {
             </Link>
           </p>
         </div>
+        {state.emailConfirmed && <Banner>{t('auth.emailConfirmed')}</Banner>}
         {state.linkError && <Banner tone="warning">{t('auth.linkExpired')}</Banner>}
         {socialFailed && <Banner tone="warning">{t('auth.social.failed')}</Banner>}
         <SocialSignIn role={initialRole} referral={referralCode} />
