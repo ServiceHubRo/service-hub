@@ -2150,3 +2150,10 @@ Partea a doua a nivelului „manager” (C36a). Schema 133, rollback în `supaba
 - **Notificare:** o solicitare escaladată către manageri trimite un email fiecărui manager activ (`support_escalated_manager`, link spre `/suport/solicitari/…`); una escaladată către admin merge la admin ca până acum.
 - **Teste:** `tests/sql/161_support_manager_procedures.sql`, `tests/e2e/support-manager.spec.ts` (Panou, aprobare), `tests/unit/supportRequests.test.ts` (emailul).
 
+
+### C37 — Reduceri pe perioadă 7 / 14 / 21% și carduri cu preț pe lună (Eduard, 3 dec 2026)
+
+- **Reduceri:** 3 / 6 / 12 luni au acum **7% / 14% / 21%** (înainte 5 / 10 / 15). Se aplică la orice plan, ca până acum: prețul de lansare și colegii plătiți intră în calcul (`subscription_period_price`). Migrația `period_discounts_7_14_21` (schema 134) schimbă valorile implicite și rândul din Setări platformă **numai dacă are încă 5 / 10 / 15**; o valoare pusă de admin rămâne. Un abonament plătit își păstrează reducerea cu care a fost vândut. Exemple la 149 lei: 416 / 769 / 1.413 lei; la 99 lei: 276 / 511 / 939 lei.
+- **Abonament:** cardurile de perioadă arată prețul pe lună ca cifră mare, „pe lună" dedesubt și „Total …" pentru 3, 6 și 12 luni (înainte: totalul mare, „aproximativ … pe lună" mic). Cardul „Lunar" rămâne fără total.
+- **Acte:** Termenii și condițiile (§ plata pe mai multe luni, RO și EN) spun acum „7%, 14%, 21%"; textul se verifică de Eduard / jurist înainte de lansare.
+- **Teste:** `tests/sql/91_billing_periods.sql`, `tests/e2e/subscription.spec.ts` actualizate.

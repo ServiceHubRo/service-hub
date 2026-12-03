@@ -1,13 +1,13 @@
--- Billing periods (after T19d): 1, 3, 6 or 12 months, 5% / 10% / 15% off, in whole lei, on the
+-- Billing periods (after T19d): 1, 3, 6 or 12 months, 7% / 14% / 21% off, in whole lei, on the
 -- shop's own prices (the launch price too) and its paid colleagues; the discount a subscription
 -- was sold with stays when the settings change; only the owner sees the offers.
 begin;
 select test.make_world();
 
 -- ------------------------------------------------------------------ the discounts and the formula
-select test.eq(period_discount_3, 5.00::numeric(5,2), '3 months: 5% off'),
-       test.eq(period_discount_6, 10.00::numeric(5,2), '6 months: 10% off'),
-       test.eq(period_discount_12, 15.00::numeric(5,2), '12 months: 15% off')
+select test.eq(period_discount_3, 7.00::numeric(5,2), '3 months: 7% off'),
+       test.eq(period_discount_6, 14.00::numeric(5,2), '6 months: 14% off'),
+       test.eq(period_discount_12, 21.00::numeric(5,2), '12 months: 21% off')
 from test.original_settings;
 
 select test.eq(public.subscription_period_price(149, 1, 0), 149::numeric, 'a month is the monthly price'),
@@ -26,9 +26,9 @@ update public.subscriptions set price_ron = 149, seat_price_ron = 19, seats = 2 
 
 select test.login(test.id('owner1'));
 select test.eq(jsonb_array_length(public.my_subscription_offers()), 4, 'the owner sees four periods');
-select test.eq(o->>'total_ron', '1908', '12 months: 1.520 + 2 × 194 lei'),
-       test.eq(o->>'monthly_ron', '159.00', 'about 159 lei a month'),
-       test.eq(o->>'discount_percent', '15.00', 'at 15% off')
+select test.eq(o->>'total_ron', '1773', '12 months: 1.413 + 2 × 180 lei'),
+       test.eq(o->>'monthly_ron', '147.75', 'about 148 lei a month'),
+       test.eq(o->>'discount_percent', '21.00', 'at 21% off')
 from jsonb_array_elements(public.my_subscription_offers()) o where o->>'months' = '12';
 select test.eq(o->>'total_ron', '187.00', 'a month: 149 + 2 × 19 lei')
 from jsonb_array_elements(public.my_subscription_offers()) o where o->>'months' = '1';
@@ -82,7 +82,7 @@ select test.logout();
 
 -- ------------------------------------------------------------------ settings and the landing page
 select test.login_anon();
-select test.eq(public.public_pricing()->'period_discounts'->>'3', '5.00', 'a visitor sees the 3-month discount'),
+select test.eq(public.public_pricing()->'period_discounts'->>'3', '7.00', 'a visitor sees the 3-month discount'),
        test.eq(public.public_pricing()->'period_discounts'->>'12', '20.00', 'and the 12-month one');
 select test.logout();
 

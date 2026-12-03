@@ -132,14 +132,14 @@ test.describe('subscription', () => {
     await expect(page).toHaveURL(/\/s\/panou$/);
     await page.goto('/s/cont/abonament');
 
-    // Four periods; a month is chosen first. 100 lei a month: 285 / 540 / 1.020 lei.
+    // Four periods; a month is chosen first. 100 lei a month: 279 / 516 / 948 lei.
     const periods = page.getByRole('group', { name: 'Cum plătești' });
     await expect(periods.getByRole('radio')).toHaveCount(4);
     await expect(periods.getByRole('radio', { name: /^Lunar/ })).toBeChecked();
-    await expect(periods.getByText('5% reducere', { exact: true })).toBeVisible();
-    await expect(periods.getByText('Total 540 lei')).toBeVisible();
-    await expect(periods.getByText('Total 1.020 lei')).toBeVisible();
-    await expect(periods.getByText('85 lei', { exact: true })).toBeVisible();
+    await expect(periods.getByText('7% reducere', { exact: true })).toBeVisible();
+    await expect(periods.getByText('Total 516 lei')).toBeVisible();
+    await expect(periods.getByText('Total 948 lei')).toBeVisible();
+    await expect(periods.getByText('79 lei', { exact: true })).toBeVisible();
     await expectNoHorizontalScroll(page);
     await shot(page, 'periods-choice', name());
 
@@ -152,11 +152,11 @@ test.describe('subscription', () => {
     expect(await page.evaluate(() => document.scrollingElement!.scrollTop)).toBe(top);
 
     await page.getByRole('button', { name: 'Activează abonamentul' }).click();
-    await expect(page.getByText('Abonament: 1020 lei / 12 luni')).toBeVisible();
+    await expect(page.getByText('Abonament: 948 lei / 12 luni')).toBeVisible();
     await page.getByRole('button', { name: 'Plătește' }).click();
     await expect(page).toHaveURL(/\/s\/cont\/abonament\?plata=ok$/);
-    await expect(page.getByText(/^Cardul este salvat\. Prima plată, 1\.020 lei, pe \d{1,2} [a-z]+( \d{4})?\.$/)).toBeVisible();
-    await expect(page.getByText('Plătești o dată la 12 luni: 1.020 lei, cu 15% reducere.')).toBeVisible();
+    await expect(page.getByText(/^Cardul este salvat\. Prima plată, 948 lei, pe \d{1,2} [a-z]+( \d{4})?\.$/)).toBeVisible();
+    await expect(page.getByText('Plătești o dată la 12 luni: 948 lei, cu 21% reducere.')).toBeVisible();
     await expect(page.getByRole('group', { name: 'Cum plătești' })).toHaveCount(0);
     await shot(page, 'periods-card-saved', name());
 
@@ -164,11 +164,11 @@ test.describe('subscription', () => {
       `subscriptions?shop_id=eq.${shopId}&select=billing_months,period_discount,stripe_customer_id`,
       'GET',
     );
-    expect(row).toMatchObject({ billing_months: 12, period_discount: 15 });
+    expect(row).toMatchObject({ billing_months: 12, period_discount: 21 });
     const inStripe = (await stripeSubscriptionOf(row!.stripe_customer_id)) as unknown as {
       items: { data: { price: { unit_amount: number; recurring: { interval_count: number } } }[] };
     };
-    expect(inStripe.items.data[0]!.price).toMatchObject({ unit_amount: 102000, recurring: { interval_count: 12 } });
+    expect(inStripe.items.data[0]!.price).toMatchObject({ unit_amount: 94800, recurring: { interval_count: 12 } });
   });
 
   test('inactive after the free period: pay, back in search, a receipt, then cancel at the end of the month', async ({ page }) => {
