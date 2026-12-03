@@ -614,6 +614,8 @@ export function emailForEvent(e: EmailEvent, app: string): EmailContent | null {
       return supportRequestEmail(e, lang, app);
     case 'support_escalated':
       return supportEscalatedEmail(p, app);
+    case 'support_escalated_manager':
+      return supportEscalatedManagerEmail(p, app);
     default:
       return subscriptionEmail(e, lang, app);
   }
@@ -964,6 +966,31 @@ function supportRequestEmail(e: EmailEvent, lang: Lang, app: string): EmailConte
 }
 
 /** A3a: an agent escalated a request; to the platform's admin address, in Romanian. */
+/** To a support manager: an agent escalated a request to the managers (C36b). */
+function supportEscalatedManagerEmail(p: Record<string, unknown>, app: string): EmailContent {
+  const title = str(p.title) || 'Solicitare';
+  const rows: [string, string][] = [
+    ['Solicitarea', title],
+    ['Categorie', str(p.category)],
+    ['Agent', str(p.agent)],
+  ];
+  return email(`Solicitare escaladată către manageri: ${title}`, {
+    lang: 'ro',
+    preheader: `${str(p.agent) || 'Un agent'} a escaladat o solicitare către manageri.`,
+    title: 'Solicitare escaladată către manageri',
+    blocks: [
+      { p: 'Un agent de suport a escaladat o solicitare. Până o rezolvi sau o returnezi echipei, agentul doar o poate citi.' },
+      { rows },
+      ...(str(p.reason) ? [{ quote: str(p.reason) }] : []),
+    ],
+    button: {
+      label: 'Deschide Service-Hub',
+      url: `${app}/suport/solicitari${str(p.request_id) ? `/${str(p.request_id)}` : ''}`,
+    },
+    footer: 'Primești acest email ca manager de suport Service-Hub.',
+  });
+}
+
 function supportEscalatedEmail(p: Record<string, unknown>, app: string): EmailContent {
   const title = str(p.title) || 'Solicitare';
   const rows: [string, string][] = [

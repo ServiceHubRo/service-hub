@@ -72,6 +72,11 @@
   .panouSide {
     grid-column: span 2;
   }
+
+  /* The team's load under the longest waits: the same three columns. */
+  .panouTeam {
+    grid-column: span 3;
+  }
 }
 
 /* Two pills in the head of a detail (the level and the state), one under the other at the right edge. */

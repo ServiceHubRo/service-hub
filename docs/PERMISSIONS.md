@@ -129,10 +129,16 @@ does everything an agent does and also:
 | Appoint, withdraw, change the level, suspend an account | ❌ | ❌ | ✅ |
 | Legal hold, retention jobs, exports, the audit log, the Help Center (write, publish), platform settings, subscriptions | ❌ | ❌ | ✅ |
 | A request under legal hold | ❌ answers as if it did not exist | ❌ the same | ✅ |
+| Internal procedures (C36b): read what waits for its decision (a version sent for approval, an approved one not yet published) | ❌ only the published ones meant for agents and its own drafts | ✅ for the procedures meant for agents | ✅ every one |
+| Approve a version sent for approval (`admin_procedure_approve`, with or without publishing) | ❌ | ✅ for a procedure meant for agents, not critical, never its own draft (`not_allowed`) | ✅ any, its own draft included |
+| Publish an approved version (`admin_procedure_publish`) | ❌ | ✅ for a procedure meant for agents, not critical | ✅ |
+| Name or remove the responsible of a category (`admin_procedure_set_responsible`) | ❌ | ✅ an agent or a manager, never an admin (`assignee_invalid`) | ✅ anyone on the team |
+| Procedure settings (who reads it, critical), archive, restore, who confirmed „Am citit” | ❌ | ❌ | ✅ |
+| An email when an agent escalates to the managers (`support_escalated_manager`) | — | ✅ every active manager | the admin hears of the ones escalated to the admin (`support_escalated`) |
 
 The destination of an escalation is kept in `suggestions.escalated_to` (`manager` or `admin`); a request
 escalated without one goes to the admin (trigger `suggestions_escalated_to`). `support_can_act(me, request)` is
-the one rule behind „read only”. Internal procedures (approve, publish) follow for managers in C36b.
+the one rule behind „read only”. Internal procedures (approve, publish, the responsibles) are in the rows above (C36b).
 
 ## 3b. Internal procedures (A5)
 

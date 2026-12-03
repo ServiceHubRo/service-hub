@@ -92,6 +92,10 @@ export interface Procedure {
   /** The version in work, when the caller may edit it. */
   open: ProcedureVersion | null;
   can_edit: boolean;
+  /** C36b: the caller may approve the version sent for approval (a manager: not its own, not a critical procedure). */
+  can_approve?: boolean;
+  /** C36b: the caller may publish an approved version (the admin, or a manager for the procedures meant for agents). */
+  can_publish?: boolean;
   ack_required: boolean;
   acknowledged_at: string | null;
   /** Admin: how many of the people who must confirm the version shown did. */
@@ -109,11 +113,11 @@ export interface SupportCategoryRef {
 }
 
 export interface ProcedureLibrary {
-  me: { id: string; role: 'support' | 'admin'; display_id: string };
+  me: { id: string; role: 'support' | 'admin'; display_id: string; level?: 'agent' | 'manager' | null };
   categories: { key: ProcedureCategory; responsible: Responsible | null }[];
   procedures: Procedure[];
   support_categories: SupportCategoryRef[];
-  /** Admin only: the active agents and admins a category can be given to. */
+  /** Admin and manager: the active agents (and, for the admin, admins) a category can be given to. */
   team: TeamRef[] | null;
 }
 

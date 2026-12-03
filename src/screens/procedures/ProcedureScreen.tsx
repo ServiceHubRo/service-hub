@@ -21,6 +21,7 @@ import {
   fetchProcedureAcks,
   newProcedureVersion,
   PROCEDURE_CATEGORIES,
+  approveProcedure,
   publishProcedure,
   setProcedureSettings,
   type ProcedureAcks,
@@ -128,12 +129,14 @@ function Detail({ p, mode, back, refresh }: { p: ProcedureDetail; mode: Procedur
 
       <Work p={p} mode={mode} onNewVersion={(id) => navigate(procedureEditPath(mode, id))} />
 
+      {mode === 'support' && <Review p={p} onDone={refresh} />}
+
       {mode === 'admin' && <Settings p={p} onDone={refresh} />}
       {/* Keyed by the version shown: a new version published reads the confirmations again. */}
       {mode === 'admin' && p.critical && p.published && <Acks key={`${p.published.id}:${p.acknowledged_at ?? ''}`} id={p.id} />}
       {mode === 'admin' && <Archive p={p} onDone={refresh} />}
 
-      <History p={p} mode={mode} onDone={refresh} />
+      <History p={p} onDone={refresh} />
     </div>
   );
 }
@@ -447,8 +450,51 @@ function Archive({ p, onDone }: { p: ProcedureDetail; onDone: () => Promise<void
   );
 }
 
+/**
+ * A manager's decision (C36b): the version an agent sent for approval, with its text, to approve (and publish)
+ * or approve only. The admin decides in the editor.
+ */
+function Review({ p, onDone }: { p: ProcedureDetail; onDone: () => Promise<void> }) {
+  const { t, lang } = useI18n();
+  const open = p.open;
+  if (!p.can_approve || !open) return null;
+  const { content } = contentIn(lang, open);
+  return (
+    <Section title={t('proc.review.title')} description={t('proc.review.desc')}>
+      <Card className={styles.stack}>
+        {content && <ProcedureText content={content} />}
+        <div className={styles.buttons}>
+          <ActionButton
+            block={false}
+            onAction={async (requestId) => {
+              await approveProcedure(open.id, true, requestId);
+              await onDone();
+            }}
+            errorMessage={(e) => rpcErrorMessage(lang, e)}
+            canRetry={canRetryRpc}
+          >
+            {t('proc.editor.approvePublish')}
+          </ActionButton>
+          <ActionButton
+            variant="secondary"
+            block={false}
+            onAction={async (requestId) => {
+              await approveProcedure(open.id, false, requestId);
+              await onDone();
+            }}
+            errorMessage={(e) => rpcErrorMessage(lang, e)}
+            canRetry={canRetryRpc}
+          >
+            {t('proc.editor.approve')}
+          </ActionButton>
+        </div>
+      </Card>
+    </Section>
+  );
+}
+
 /** Every version the caller may see, newest first; an approved one opens with its text. */
-function History({ p, mode, onDone }: { p: ProcedureDetail; mode: ProcedureMode; onDone: () => Promise<void> }) {
+function History({ p, onDone }: { p: ProcedureDetail; onDone: () => Promise<void> }) {
   const { t, lang } = useI18n();
   if (p.versions.length === 0) return null;
   return (
@@ -470,7 +516,7 @@ function History({ p, mode, onDone }: { p: ProcedureDetail; mode: ProcedureMode;
             >
               <div className={styles.stack}>
                 <p className={styles.muted}>{versionLine(t, lang, v)}</p>
-                {mode === 'admin' && v.status === 'approved' && !shown && (
+                {p.can_publish && v.status === 'approved' && !shown && (
                   <div className={styles.buttons}>
                     <ActionButton
                       variant="secondary"

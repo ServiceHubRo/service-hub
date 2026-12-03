@@ -120,6 +120,14 @@ describe('the author is told, without the team’s words', () => {
     expect(escalated?.subject).toBe('Solicitare escaladată: Cont');
     expect(escalated?.text).toContain('Posibil cont compromis');
     expect(escalated?.text).toContain('https://app.test/admin/suport/solicitari/q-1');
+    // To a manager when it was escalated to the managers (C36b): the agent's side of the app.
+    const toManagers = emailForEvent(
+      { event: 'support_escalated_manager', lang: 'ro', params: { request_id: 'q-1', title: 'Cont', agent: 'E-00001', reason: 'Nu știu' } },
+      'https://app.test',
+    );
+    expect(toManagers?.subject).toBe('Solicitare escaladată către manageri: Cont');
+    expect(toManagers?.text).toContain('https://app.test/suport/solicitari/q-1');
+    expect(toManagers?.text).toContain('Nu știu');
   });
 });
 
