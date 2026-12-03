@@ -1929,7 +1929,7 @@ export const en: Record<MessageKey, string> = {
   'sub.period.months': '{n} months',
   'sub.period.discount': '{n}% off',
   'sub.period.perMonth': 'a month',
-  'sub.period.about': 'about {price} a month',
+  'sub.period.total': 'Total {total}',
   'sub.period.current': 'You pay every {period}: {total}, {n}% off.',
   'sub.billingNeeded': 'Fill in your billing details before paying.',
   'sub.billingOpen': 'Fill in billing details',

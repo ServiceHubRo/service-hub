@@ -137,8 +137,9 @@ test.describe('subscription', () => {
     await expect(periods.getByRole('radio')).toHaveCount(4);
     await expect(periods.getByRole('radio', { name: /^Lunar/ })).toBeChecked();
     await expect(periods.getByText('5% reducere', { exact: true })).toBeVisible();
-    await expect(periods.getByText('540 lei')).toBeVisible();
-    await expect(periods.getByText('aproximativ 85 lei pe lună')).toBeVisible();
+    await expect(periods.getByText('Total 540 lei')).toBeVisible();
+    await expect(periods.getByText('Total 1.020 lei')).toBeVisible();
+    await expect(periods.getByText('85 lei', { exact: true })).toBeVisible();
     await expectNoHorizontalScroll(page);
     await shot(page, 'periods-choice', name());
 

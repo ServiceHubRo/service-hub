@@ -1927,7 +1927,7 @@ export const ro = {
   'sub.period.months': '{n} luni',
   'sub.period.discount': '{n}% reducere',
   'sub.period.perMonth': 'pe lună',
-  'sub.period.about': 'aproximativ {price} pe lună',
+  'sub.period.total': 'Total {total}',
   'sub.period.current': 'Plătești o dată la {period}: {total}, cu {n}% reducere.',
   'sub.billingNeeded': 'Completează datele de facturare înainte de plată.',
   'sub.billingOpen': 'Completează datele de facturare',
