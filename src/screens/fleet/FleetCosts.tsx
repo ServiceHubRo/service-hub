@@ -147,23 +147,23 @@ export function FleetCosts({ initialPeriod }: { initialPeriod?: string }) {
           },
         ]}
         end={
-          <div className={styles.toolbarEnd}>
-            {shown.length > 0 && hasFeature(plan, 'export_csv') && (
+          shown.length > 0 && hasFeature(plan, 'export_csv') ? (
+            <div className={styles.toolbarEnd}>
               <ActionButton variant="ghost" block={false} className={styles.tool} onAction={() => exportCsv()} errorMessage={(e) => rpcErrorMessage(lang, e)} canRetry={canRetryRpc}>
                 <Download size={18} aria-hidden="true" /> {t('fleet.export.csv')}
               </ActionButton>
-            )}
-            {allowed('costs.manage') && (addExpense || actions) && (
-              // The add, top right of the page (docs/MODEL_DE_FOLOSIRE.md P12).
-              <HeaderAction>
-                <Button variant="primary" onClick={() => setAdding((a) => !a)} aria-expanded={adding} aria-label={t('fleet.costs.add')}>
-                  <Plus size={18} aria-hidden="true" /> {t('action.add')}
-                </Button>
-              </HeaderAction>
-            )}
-          </div>
+            </div>
+          ) : undefined
         }
       />
+      {allowed('costs.manage') && (addExpense || actions) && (
+        // The add, top right of the page (docs/MODEL_DE_FOLOSIRE.md P12).
+        <HeaderAction>
+          <Button variant="primary" onClick={() => setAdding((a) => !a)} aria-expanded={adding} aria-label={t('fleet.costs.add')}>
+            <Plus size={18} aria-hidden="true" /> {t('action.add')}
+          </Button>
+        </HeaderAction>
+      )}
       {range.from && <p className={styles.count}>{formatDateRange(lang, range.from, range.to)}</p>}
 
       {adding && <ExpenseForm onDone={() => setAdding(false)} />}

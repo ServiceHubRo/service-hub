@@ -48,3 +48,28 @@
   color: var(--green);
   font-weight: 600;
 }
+
+/* Panou of the agent: the longest waits beside the shortcuts from 1024 px, one under the other below.
+   Column lines (Eduard, 2 Dec 2026): the counters above are five columns, so the two blocks use the same
+   five columns and the same gap — the split falls on the line between the third and the fourth tile. */
+.panouGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .panouGrid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--col-gap);
+  }
+
+  .panouMain {
+    grid-column: span 3;
+  }
+
+  .panouSide {
+    grid-column: span 2;
+  }
+}

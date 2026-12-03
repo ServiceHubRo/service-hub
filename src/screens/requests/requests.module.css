@@ -73,6 +73,49 @@
   }
 }
 
+/* Solicitări beside its list (from 1024 px): the filters under the title (Eduard, 2 Dec 2026). The labels
+   stay above the fields, small; the fields keep the 44 px tap height. Fields of one row are equally wide
+   (docs/MODEL_DE_FOLOSIRE.md F1, tested), so from 1280 px the four stand in one row of four equal columns
+   and from 1024 to 1279 px two by two over the list, where the request beside it is narrow. */
+.top {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--col-gap);
+  max-width: var(--list-w);
+  align-items: end;
+}
+
+.filtersRest {
+  display: contents;
+}
+
+.top [data-ui='select'] {
+  --field-max: none;
+  gap: 2px;
+  min-width: 0;
+}
+
+.top [data-ui='select'] label {
+  font-size: 12px;
+}
+
+.top select {
+  min-height: var(--tap);
+  padding-block: 10px;
+}
+
+@media (min-width: 1280px) {
+  .top {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-width: none;
+  }
+}
+
+/* Nothing chosen beside the list: the prompt in the middle of the panel. */
+.pick {
+  margin: auto;
+}
+
 /* The conversation: the author's messages on one side, the team's on the other. */
 .conversation {
   display: flex;
@@ -360,7 +403,7 @@ input:focus-visible + .attachButton {
   }
 }
 
-/* A3c1 — the dashboard above Solicitări: ten counters, two to a row on a phone, five from 1024 px. */
+/* A3c1 — the counters of Panou: ten counters, two to a row on a phone, five from 1024 px. */
 .dashboard {
   display: flex;
   flex-direction: column;
@@ -370,12 +413,13 @@ input:focus-visible + .attachButton {
 @media (min-width: 1024px) {
   .dashboard .dashStats {
     grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--col-gap);
   }
 }
 
 /* Inside the dashboard, so these win over the admin's .stat whatever order the styles load in. */
 .dashStats a {
-  min-height: 72px;
+  min-height: 84px;
   transition: border-color var(--motion-quick) var(--ease), background-color var(--motion-quick) var(--ease);
 }
 
@@ -389,47 +433,23 @@ input:focus-visible + .attachButton {
   background: var(--red-soft);
 }
 
-/* Over the detail's lighter ground the warning tints need the stronger text to keep 4.5:1. */
+.dashStats .statLate > span:first-child {
+  color: var(--amber);
+}
+
+.dashStats .statUrgent > span:first-child {
+  color: var(--red-text);
+}
+
+/* The warning tints need the stronger text to keep 4.5:1. */
 .dashStats .statLate > span + span,
 .dashStats .statUrgent > span + span {
   color: var(--muted-strong);
 }
 
-.dashStats .statCurrent {
-  border-color: var(--amber);
-  box-shadow: inset 0 0 0 1px var(--amber);
-}
-
-.oldest {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 12px 14px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-}
-
-.oldestLabel {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--muted);
-}
-
-.oldestBody {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  min-width: 0;
-}
-
-.oldestTitle {
-  font-weight: 700;
-  overflow-wrap: anywhere;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
+/* Nothing to do here (zero, or finished work): the number steps back. */
+.dashStats .statQuiet > span:first-child {
+  color: var(--text-2);
 }
 
 .more {
@@ -442,19 +462,4 @@ input:focus-visible + .attachButton {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   margin-top: 4px;
-}
-
-/* The suggestions waiting for their text check, under the counters. */
-.reviewsLine {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
-}
-
-.reviewsLink {
-  font-weight: 700;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
 }

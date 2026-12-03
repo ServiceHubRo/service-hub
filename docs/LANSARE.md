@@ -364,7 +364,7 @@ La următoarea intrare ca admin, aplicația îți cere să o configurezi din nou
 
 ### 4.6b2 Agenții de suport (din A2)
 
-Un agent de suport lucrează în aplicație la `/suport`: Solicitări, Căutare de conturi, Cont. Nu are acces la funcțiile de admin, la conversații, la programările altora, la firme sau la plăți.
+Un agent de suport lucrează în aplicație la `/suport`: Panou, Solicitări, Căutare de conturi, Cont. Nu are acces la funcțiile de admin, la conversații, la programările altora, la firme sau la plăți.
 
 **Numești un agent:** persoana își face un cont nou de client, doar pentru suport (email confirmat, fără mașini sau programări). Tu: **Platformă → Echipa de suport** → „ID cont sau email” (de ex. `C-00042`) → „Motiv” → **Numește agentul**. Contul primește un ID `E-…`. La prima intrare, agentul își configurează codul de 6 cifre; până atunci nu vede nimic.
 

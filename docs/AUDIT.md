@@ -79,7 +79,7 @@ tastatura pe un telefon real, plățile Stripe, emailurile, SMS-urile, proiectul
 | Șofer | client (`/c/*`) + spațiul firmei (`/c/firme/:id`) | vezi 2.3 | Caută · Garaj · Programări · Mesaje · Cont; în spațiul firmei: Panou · Vehicule · Programări · Costuri (+ Cont) |
 | Service | shop (`/s/*`), proprietar sau coleg | vezi 2.4 | Panou · Programări · Istoric · Mesaje · Cont |
 | Admin | admin (`/admin/*`), după al doilea pas de autentificare | vezi 2.5 | Panou · Parteneri · Activitate · Suport · Platformă (Cont din antet) |
-| Agent de suport | support (`/suport/*`), după al doilea pas | vezi 2.6 | Solicitări · Căutare · Centrul de ajutor · Proceduri · Cont |
+| Agent de suport | support (`/suport/*`), după al doilea pas | vezi 2.6 | Panou · Solicitări · Căutare · Centrul de ajutor · Proceduri · Cont |
 
 Garda pe rol: `src/app/RoleGuard.tsx` (în browser) și RLS + funcții (în baza de date). Un rol care
 intră pe adresa altui rol e trimis la propria pagină de start.

@@ -93,6 +93,9 @@
   /* Between the sections of a page (a settings page, the account). */
   --section-gap: var(--space-8);
 
+  /* The gap between tiles and between blocks standing side by side: one value, so that a split
+     between two blocks falls on the line between two tiles (docs/ARCHITECTURE.md §17, column lines). */
+  --col-gap: 12px;
   --card-pad: 16px;
   --page-pad: 18px;
   --content-max: 560px;

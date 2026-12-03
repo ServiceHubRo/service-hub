@@ -4,6 +4,7 @@ import { dirname } from 'node:path';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { fleetSetup } from '../e2e/fleet-support';
 import { measureFields, type FieldIssue } from '../e2e/fieldRules';
+import { measureColumnLines } from '../e2e/columnLines';
 import { measurePatterns, type Patterns } from '../e2e/patternRules';
 import { BACKEND, PASSWORD, SEED, SEED_PASSWORD, createUser, rpcAs, serviceRest, signIn, totp, userIdOf } from '../e2e/support';
 
@@ -77,6 +78,8 @@ interface Row extends Partial<Measured> {
   fields?: FieldIssue[];
   /** The consistency audit (tests/e2e/patternRules.ts): which shared pattern builds each part of the screen. */
   patterns?: Patterns;
+  /** Column lines (docs/ARCHITECTURE.md §17), from 1024 px: splits a few pixels off one another. */
+  columnLines?: string[];
   errors: string[];
   console: string[];
 }
@@ -338,6 +341,7 @@ async function audit(page: Page, role: string, screens: Screen[], lang: 'ro' | '
         Object.assign(row, m);
         row.fields = await page.evaluate(measureFields);
         row.patterns = await page.evaluate(measurePatterns, undefined);
+        if (width >= 1024) row.columnLines = await page.evaluate(measureColumnLines);
         const bad = flagged(m) || row.fields.length > 0;
         const keep = lang === 'ro' ? ALWAYS_SHOT.has(width) || bad : bad || width === 390;
         if (keep) {
@@ -736,6 +740,7 @@ test.describe('A9 visual audit', () => {
     const categories = await serviceRest<{ slug: string }[]>('help_categories?active=eq.true&select=slug&limit=1', 'GET').catch(() => []);
     await signInWithCode(page, SEED_SUPPORT.email, SEED_PASSWORD, SEED_SUPPORT.secret);
     const screens: Screen[] = [
+      { name: 'panou', path: '/suport/panou' },
       { name: 'solicitari', path: '/suport/solicitari' },
       { name: 'solicitare', path: '/suport/solicitari', prep: async (p) => openRow(p) },
       { name: 'cautare', path: '/suport/cautare' },

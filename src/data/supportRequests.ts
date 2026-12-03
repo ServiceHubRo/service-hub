@@ -248,6 +248,19 @@ export interface SupportCounts {
   reviews_soon?: number;
 }
 
+/** One of the requests whose author has waited longest (Panou). */
+export interface LongestWaiting {
+  id: string;
+  title: string;
+  category: string;
+  status: RequestStatus;
+  waiting_since: string;
+  escalated: boolean;
+  assigned: StaffRef | null;
+  author: { display_id: string | null; name: string | null; role: 'client' | 'shop' };
+  shop_name: string | null;
+}
+
 export interface SupportDashboard {
   me: string;
   /** The database's clock: waiting is measured from it. */
@@ -255,6 +268,8 @@ export interface SupportDashboard {
   counts: SupportCounts;
   /** The request whose author has waited longest for an answer; null when every one has an answer. */
   oldest: { id: string; title: string; waiting_since: string; escalated: boolean; assigned: StaffRef | null } | null;
+  /** The five requests whose authors have waited longest, longest first. */
+  longest: LongestWaiting[];
 }
 
 export async function fetchSupportDashboard(): Promise<SupportDashboard> {

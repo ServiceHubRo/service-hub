@@ -4,7 +4,7 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import { adminZoneBack } from '../../app/adminZones';
 import { BackLink } from '../../components/BackLink';
 import { Button } from '../../components/Button';
-import { DetailPane, ListDetailLayout } from '../../components/ListDetailLayout';
+import { DetailFrame, ListDetailLayout } from '../../components/ListDetailLayout';
 import { ListRow, ListRows, ListRowsSkeleton } from '../../components/ListRow';
 import { EmptyState } from '../../components/EmptyState';
 import { LoadError } from '../../components/LoadError';
@@ -15,11 +15,10 @@ import { useI18n } from '../../i18n/context';
 import { DEFAULT_FILTERS, FILTER_PARAMS, filtersFrom, inboxArgs, waitingHours, type RequestFilters } from '../../lib/supportRequests';
 import { useListDetail } from '../../lib/useListDetail';
 import { useLoad } from '../../lib/useLoad';
-import { ADMIN_REQUESTS_PATH, ADMIN_TEXT_REVIEWS_PATH, adminRequestPath } from '../admin/paths';
+import { ADMIN_REQUESTS_PATH } from '../admin/paths';
 import adminStyles from '../admin/admin.module.css';
-import { SUPPORT_REQUESTS_PATH, SUPPORT_TEXT_REVIEWS_PATH, supportRequestPath } from '../support/paths';
 import { categoryName } from './format';
-import { SupportDashboardPanel, WaitingPill } from './Dashboard';
+import { WaitingPill } from './Dashboard';
 import { RequestStatusPill } from './parts';
 import { RequestDetail } from './RequestScreen';
 import { useInbox } from './useInbox';
@@ -35,9 +34,9 @@ const loadMeta = () => Promise.all([fetchSupportCategories(), listStaff()]);
  * an answer. The filters stay in the address. The agent's list (/suport/solicitari) and the admin's
  * (/admin/suport/solicitari) are the same; only the admin acts on escalated requests.
  *
- * A3c1: above the list the counters (each opens the list with its filter) and the oldest request
- * without an answer; the database filters and pages the list (30 at a time, „Arată mai multe”);
- * everything stays live.
+ * A3c1: the database filters and pages the list (30 at a time, „Arată mai multe”); everything stays
+ * live. The counters and the longest waits are on Panou (2 Dec 2026): here only the filters, the list
+ * and, beside it from 1024 px, the chosen request.
  */
 export function InboxScreen({ mode }: { mode: 'support' | 'admin' }) {
   const { t, lang } = useI18n();
@@ -47,8 +46,6 @@ export function InboxScreen({ mode }: { mode: 'support' | 'admin' }) {
   const filters = filtersFrom(params);
   const query = useMemo(() => inboxArgs(filters), [filters.owner, filters.status, filters.category, filters.age]); // eslint-disable-line react-hooks/exhaustive-deps
   const inbox = useInbox(query);
-  const detailPath = mode === 'admin' ? adminRequestPath : supportRequestPath;
-  const listPath = mode === 'admin' ? ADMIN_REQUESTS_PATH : SUPPORT_REQUESTS_PATH;
   const items = inbox.state.status === 'ready' ? inbox.state.data.items : [];
   // Page template A (C7): a request opens beside the list (in its place on a phone). Opening a request
   // is written in the audit log, so none opens by itself; one opened from a link or a counter stays
@@ -78,70 +75,71 @@ export function InboxScreen({ mode }: { mode: 'support' | 'admin' }) {
   const data = inbox.state.status === 'ready' ? inbox.state.data : null;
   const empty = ready && data !== null && !Object.values(data.dashboard.counts).some((n) => n > 0) && data.items.length === 0;
 
-  const dashboard =
-    ready && data ? (
-      <SupportDashboardPanel
-        dashboard={data.dashboard}
-        filters={filters}
-        listPath={listPath}
-        detailPath={detailPath}
-        reviewsPath={mode === 'admin' ? ADMIN_TEXT_REVIEWS_PATH : SUPPORT_TEXT_REVIEWS_PATH}
-      />
-    ) : null;
+  const fields = [
+      <SelectField
+        key="owner"
+        label={t('support.filter.owner')}
+        value={filters.owner}
+        onChange={(e) => setFilter('owner', e.target.value)}
+        options={[
+          { value: 'all', label: t('support.filter.owner.all') },
+          { value: 'mine', label: t('support.filter.owner.mine') },
+          { value: 'none', label: t('support.filter.owner.none') },
+          { value: 'escalated', label: t('support.filter.owner.escalated') },
+          ...staff.map((s) => ({ value: s.id, label: [s.display_id, s.name].filter(Boolean).join(' · ') })),
+        ]}
+      />,
+      <SelectField
+        key="status"
+        label={t('support.filter.status')}
+        value={filters.status}
+        onChange={(e) => setFilter('status', e.target.value as RequestFilters['status'])}
+        options={[
+          { value: 'open', label: t('support.filter.status.open') },
+          { value: 'all', label: t('support.filter.status.all') },
+          ...REQUEST_STATUSES.map((s) => ({ value: s, label: t(`support.staffStatus.${s}`) })),
+        ]}
+      />,
+      <SelectField
+        key="category"
+        label={t('support.filter.category')}
+        value={filters.category}
+        onChange={(e) => setFilter('category', e.target.value)}
+        options={[
+          { value: 'all', label: t('support.filter.category.all') },
+          ...categories.map((c) => ({ value: c.key, label: lang === 'en' ? c.name_en : c.name_ro })),
+        ]}
+      />,
+      <SelectField
+        key="age"
+        label={t('support.filter.age')}
+        value={filters.age}
+        onChange={(e) => setFilter('age', e.target.value as RequestFilters['age'])}
+        options={[
+          { value: 'all', label: t('support.filter.age.all') },
+          { value: '24', label: t('support.filter.age.24') },
+          { value: '48', label: t('support.filter.age.48') },
+        ]}
+      />,
+  ];
 
+  // Like every list screen: the title and its line, then the filters. Fields of one row are equally wide
+  // (docs/MODEL_DE_FOLOSIRE.md F1): beside the list the four stand in one row from 1280 px and two by two
+  // over the list from 1024 to 1279 px; on a phone and a tablet two by two.
+  const showFilters = ready && data && !empty;
   const header = (
     <>
       {zoneBack && <BackLink to={zoneBack.to} label={t(zoneBack.label)} />}
       <PageHeader title={t('support.requests.title')} subtitle={t('support.inbox.desc')} />
-      {ready && data && !empty && (
-        <>
-          {/* Beside the list the counters stand in the detail's place while no request is open. */}
-          {!wide && dashboard}
-          <div className={styles.filters}>
-            <SelectField
-              label={t('support.filter.owner')}
-              value={filters.owner}
-              onChange={(e) => setFilter('owner', e.target.value)}
-              options={[
-                { value: 'all', label: t('support.filter.owner.all') },
-                { value: 'mine', label: t('support.filter.owner.mine') },
-                { value: 'none', label: t('support.filter.owner.none') },
-                { value: 'escalated', label: t('support.filter.owner.escalated') },
-                ...staff.map((s) => ({ value: s.id, label: [s.display_id, s.name].filter(Boolean).join(' · ') })),
-              ]}
-            />
-            <SelectField
-              label={t('support.filter.status')}
-              value={filters.status}
-              onChange={(e) => setFilter('status', e.target.value as RequestFilters['status'])}
-              options={[
-                { value: 'open', label: t('support.filter.status.open') },
-                { value: 'all', label: t('support.filter.status.all') },
-                ...REQUEST_STATUSES.map((s) => ({ value: s, label: t(`support.staffStatus.${s}`) })),
-              ]}
-            />
-            <SelectField
-              label={t('support.filter.category')}
-              value={filters.category}
-              onChange={(e) => setFilter('category', e.target.value)}
-              options={[
-                { value: 'all', label: t('support.filter.category.all') },
-                ...categories.map((c) => ({ value: c.key, label: lang === 'en' ? c.name_en : c.name_ro })),
-              ]}
-            />
-            <SelectField
-              label={t('support.filter.age')}
-              value={filters.age}
-              onChange={(e) => setFilter('age', e.target.value as RequestFilters['age'])}
-              options={[
-                { value: 'all', label: t('support.filter.age.all') },
-                { value: '24', label: t('support.filter.age.24') },
-                { value: '48', label: t('support.filter.age.48') },
-              ]}
-            />
+      {showFilters &&
+        (wide ? (
+          <div className={styles.top}>
+            {fields[0]}
+            <div className={styles.filtersRest}>{fields.slice(1)}</div>
           </div>
-        </>
-      )}
+        ) : (
+          <div className={styles.filters}>{fields}</div>
+        ))}
     </>
   );
 
@@ -199,9 +197,11 @@ export function InboxScreen({ mode }: { mode: 'support' | 'admin' }) {
           selectedId ? (
             <RequestDetail key={selectedId} mode={mode} requestId={selectedId} onChanged={() => void inbox.refetch()} />
           ) : wide && ready && !empty ? (
-            <DetailPane id="overview" icon={<Inbox size={20} />} title={t('support.dash.label')}>
-              {dashboard}
-            </DetailPane>
+            <DetailFrame>
+              <div className={styles.pick}>
+                <EmptyState icon={Inbox} title={t('support.inbox.pick')} />
+              </div>
+            </DetailFrame>
           ) : null
         }
       />

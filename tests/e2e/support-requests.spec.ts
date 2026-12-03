@@ -54,6 +54,7 @@ async function newRequest(page: Page, title: string, body: string) {
 
 async function agentOpens(page: Page, agent: Agent, title: string) {
   await signInAgent(page, agent);
+  await page.goto('/suport/solicitari');
   await expect(h1(page)).toHaveText('Solicitări');
   await inboxRow(page, title).click();
   await expect(requestTitle(page)).toHaveText(title);

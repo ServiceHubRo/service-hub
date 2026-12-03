@@ -55,16 +55,25 @@ test.describe('support agent (A2)', () => {
     await rpcAs(author, 'submit_suggestion', { p_body: idea, p_request_id: randomUUID() });
 
     await signInAgent(page, agent);
-    await expect(page).toHaveURL(/\/suport\/solicitari$/);
-    await expect(h1(page)).toHaveText('Solicitări');
+    // The agent lands on Panou (Eduard, 2 Dec 2026).
+    await expect(page).toHaveURL(/\/suport\/panou$/);
+    await expect(h1(page)).toHaveText('Panou');
 
-    // Exactly its sections: Solicitări, Căutare and Cont (the sidebar keeps Cont at its bottom).
-    // A4: the Help Center joins Solicitări and Căutare („Ajutor” in the phone's bottom bar); A5: Proceduri.
+    // Exactly its sections: Panou, Solicitări, Căutare and Cont (the sidebar keeps Cont at its bottom).
+    // A4: the Help Center joins them („Ajutor” in the phone's bottom bar); A5: Proceduri, in the sidebar
+    // only: the phone's bar keeps five buttons and reaches Proceduri from Panou.
     await expect(nav(page).getByRole('link')).toHaveText(
       isDesktop(page)
-        ? ['Solicitări', 'Căutare', 'Centrul de ajutor', 'Proceduri interne']
-        : ['Solicitări', 'Căutare', 'Ajutor', 'Proceduri', 'Cont'],
+        ? ['Panou', 'Solicitări', 'Căutare', 'Centrul de ajutor', 'Proceduri interne']
+        : ['Panou', 'Solicitări', 'Căutare', 'Ajutor', 'Cont'],
     );
+    await expectNoHorizontalScroll(page);
+    await expectAccessible(page, 'Panou');
+    await shot(page, 'a2-panou', name());
+    await page.getByRole('link', { name: 'Proceduri interne' }).filter({ visible: true }).first().click();
+    await expect(page).toHaveURL(/\/suport\/proceduri$/);
+    await nav(page).getByRole('link', { name: 'Solicitări', exact: true }).click();
+    await expect(h1(page)).toHaveText('Solicitări');
     await expectNoHorizontalScroll(page);
     await expectAccessible(page, 'Solicitări');
     await shot(page, 'a2-requests', name());
@@ -81,8 +90,8 @@ test.describe('support agent (A2)', () => {
     // Every address of another role leads back to its own home; never a screen of the admin, client or shop.
     for (const address of ['/admin/panou', '/admin/platforma/jurnal', '/admin/parteneri/clienti', '/c/cauta', '/c/garaj', '/s/panou', '/c/cont/ajutor']) {
       await page.goto(address);
-      await expect(page).toHaveURL(/\/suport\/solicitari$/);
-      await expect(h1(page)).toHaveText('Solicitări');
+      await expect(page).toHaveURL(/\/suport\/panou$/);
+      await expect(h1(page)).toHaveText('Panou');
     }
     // Inside its own space, an unknown address and an account that is not a client's or a shop's.
     await page.goto('/suport/cautare/00000000-0000-4000-8000-000000000000');
@@ -207,7 +216,7 @@ test.describe('support agent (A2)', () => {
     expect(secret).toMatch(/^[A-Z2-7]{16,}$/);
     await agentPage.getByLabel('Codul de 6 cifre').fill(totp(secret));
     await agentPage.getByRole('button', { name: 'Activează' }).click();
-    await expect(h1(agentPage)).toHaveText('Solicitări');
+    await expect(h1(agentPage)).toHaveText('Panou');
     const oldToken = await appToken(agentPage);
     expect((await rpc(oldToken, 'support_list_suggestions', {})).ok).toBe(true);
 

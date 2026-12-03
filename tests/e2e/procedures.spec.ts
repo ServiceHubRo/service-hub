@@ -11,7 +11,6 @@ import {
   expectAccessible,
   expectNoHorizontalScroll,
   expectNoRomanianText,
-  isDesktop,
   rpcAs,
   shot,
   signIn,
@@ -29,7 +28,6 @@ const h1 = (page: Page) => page.getByRole('heading', { level: 1 });
 /** A procedure's title: the page's title on a phone, a second-level heading beside the library from 1024 px (C9). */
 const procTitle = (page: Page) => ((page.viewportSize()?.width ?? 0) >= 1024 ? page.locator('[data-ui="detail-frame"]').getByRole('heading', { level: 2 }).first() : h1(page));
 const stamp = () => Math.random().toString(36).slice(2, 8);
-const nav = (page: Page) => page.getByRole('navigation', { name: /^(Navigare principală|Main navigation)$/ }).filter({ visible: true });
 
 const content = (title: string, extra: Record<string, unknown> = {}) => ({
   title,
@@ -172,8 +170,9 @@ test.describe('Internal procedures (A5)', () => {
 
     const agent = await createAgent();
     await signInAgent(page, agent);
-    await expect(h1(page)).toHaveText('Solicitări');
-    await nav(page).getByRole('link', { name: isDesktop(page) ? 'Proceduri interne' : 'Proceduri' }).click();
+    await expect(h1(page)).toHaveText('Panou');
+    // The sidebar has Proceduri; the phone's bar does not, Panou does (2 Dec 2026).
+    await page.getByRole('link', { name: 'Proceduri interne' }).filter({ visible: true }).first().click();
     await expect(page).toHaveURL(/\/suport\/proceduri$/);
     await expect(h1(page)).toHaveText('Proceduri interne');
     await expect(page.getByRole('heading', { name: 'De confirmat' })).toBeVisible();

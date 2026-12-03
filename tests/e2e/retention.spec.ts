@@ -223,8 +223,8 @@ test.describe('retention (A3c2b1)', () => {
     const agent: Agent = await createAgent();
     const agentPage = await newPage(browser);
     await signInAgent(agentPage, agent);
-    await expect(h1(agentPage)).toHaveText('Solicitări');
-    await agentPage.getByRole('link', { name: /^Sugestii de verificat: / }).click();
+    await expect(h1(agentPage)).toHaveText('Panou');
+    await agentPage.getByRole('link', { name: /Sugestii de verificat/ }).first().click();
     await expect(h1(agentPage)).toHaveText('Sugestii de verificat');
     // Page template A: a row per text, the chosen one beside the list.
     const card = await chooseRow(agentPage, 'Sugestii de verificat', `Sugestia-A ${s}`);

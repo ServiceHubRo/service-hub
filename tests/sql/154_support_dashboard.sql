@@ -211,7 +211,17 @@ select test.eq((d->'counts'->>'new')::bigint, (select count(*) from test.all_sug
        test.eq(d->'oldest'->>'id',
                (select s.id::text from test.all_suggestions s where s.status in ('new', 'in_progress', 'planned')
                   and coalesce(s.last_user_message_at, s.created_at) > coalesce(s.last_staff_message_at, '-infinity')
-                order by coalesce(s.last_user_message_at, s.created_at), s.id limit 1), 'the oldest request without answer')
+                order by coalesce(s.last_user_message_at, s.created_at), s.id limit 1), 'the oldest request without answer'),
+       -- Panou's list: at most five, the longest wait first, the first one is the oldest request without answer.
+       test.ok(jsonb_array_length(d->'longest') between 1 and 5, 'longest: one to five requests'),
+       test.eq(d->'longest'->0->>'id', d->'oldest'->>'id', 'longest: the longest wait first'),
+       test.ok((select bool_and(x.w <= lead_w) from (
+                 select (e->>'waiting_since')::timestamptz as w,
+                        lead((e->>'waiting_since')::timestamptz, 1, 'infinity') over (order by o) as lead_w
+                 from jsonb_array_elements(d->'longest') with ordinality as t(e, o)) x),
+               'longest: in order of waiting'),
+       test.ok((select bool_and(e ? 'title' and e ? 'category' and e ? 'status' and e ? 'author' and e ? 'escalated')
+                from jsonb_array_elements(d->'longest') e), 'longest: what a row needs')
 from public.support_dashboard() d;
 
 select test.logout();
