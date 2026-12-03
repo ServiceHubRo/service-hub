@@ -280,6 +280,12 @@
   min-width: 0;
 }
 
+/* "Total 1.412,52 lei" stays on one line in a card half a phone wide. */
+.periodBody .muted {
+  font-size: 13px;
+  white-space: nowrap;
+}
+
 .periodHead {
   display: flex;
   flex-wrap: wrap;

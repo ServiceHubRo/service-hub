@@ -121,13 +121,13 @@ export interface PeriodOffer {
 
 /**
  * A monthly price for a period: the same for one month, else months × price less the discount,
- * in whole lei. Mirrors subscription_period_price() in the database and periodPrice() in
+ * to the cent (2 decimals). Mirrors subscription_period_price() in the database and periodPrice() in
  * supabase/functions/_shared/periods.ts.
  */
 export function periodPrice(monthly: number, months: number, discountPercent: number): number {
   if (!(months > 1)) return Number(monthly);
   const cents = Math.round(Number(monthly) * 100) * months * (100 - (Number(discountPercent) || 0));
-  return Math.round(cents / 10_000);
+  return Math.round(cents / 100) / 100;
 }
 
 /** What the shop pays a month on average: its period's total ÷ months (as subscription_monthly_ron). */

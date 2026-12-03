@@ -72,7 +72,7 @@ asks. Vehicles, history, reports and the subscription never move with a person.
 
 `personal` is not a row: personal accounts are never billed. Prices are fixed on the company's
 subscription when it starts (like shops), so a later price change never alters a running one.
-3/6/12-month periods reuse the shops' discounts (5/10/15 %), or none at first — question 4.
+3/6/12-month periods reuse the shops' discounts (7/14/21 %), or none at first — question 4.
 VAT: none added while the operator is not a VAT payer (same rule as shops).
 
 ### B.3 Features per plan — only what is real
