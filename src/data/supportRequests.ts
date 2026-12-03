@@ -282,6 +282,24 @@ export async function fetchSupportDashboard(): Promise<SupportDashboard> {
   return (await call('support_dashboard', {} as never)) as unknown as SupportDashboard;
 }
 
+/** C36a: the load of one member of the team (manager and admin only). */
+export interface TeamMember {
+  id: string;
+  display_id: string;
+  name: string | null;
+  level: 'agent' | 'manager';
+  /** Requests open and theirs. */
+  open: number;
+  /** Requests whose author waits for an answer. */
+  waiting: number;
+  /** Of those, waiting over 24 hours. */
+  over_24: number;
+}
+
+export async function fetchTeamLoad(): Promise<{ now: string; members: TeamMember[] }> {
+  return (await call('support_team_load', {} as never)) as unknown as { now: string; members: TeamMember[] };
+}
+
 export async function listStaff(): Promise<StaffRef[]> {
   return (await call('support_list_staff', {} as never)) as unknown as StaffRef[];
 }

@@ -1,11 +1,12 @@
-import { ClipboardList, FileSearch, MessageSquare } from 'lucide-react';
+import { ClipboardList, FileSearch, MessageSquare, Users } from 'lucide-react';
+import { useSession } from '../../app/sessionContext';
 import { LoadError } from '../../components/LoadError';
 import { ListRow, ListRows, ListRowsSkeleton } from '../../components/ListRow';
 import { EmptyState } from '../../components/EmptyState';
 import { PageHeader } from '../../components/PageHeader';
 import { SkeletonList } from '../../components/Skeleton';
 import { StatusPill } from '../../components/StatusPill';
-import { fetchSupportCategories, fetchSupportDashboard, type LongestWaiting } from '../../data/supportRequests';
+import { fetchSupportCategories, fetchSupportDashboard, fetchTeamLoad, type LongestWaiting, type TeamMember } from '../../data/supportRequests';
 import { useI18n } from '../../i18n/context';
 import { formatDecimal } from '../../i18n/format';
 import { toneOf } from '../../lib/statusTone';
@@ -27,6 +28,8 @@ import styles from './support.module.css';
  */
 export function PanouScreen() {
   const { t, lang } = useI18n();
+  const session = useSession();
+  const manager = session.profile?.support_level === 'manager';
   const { state, reload } = useLiveData(fetchSupportDashboard, TEAM_SIGNALS, 'support-panou');
   const categories = useLoad(fetchSupportCategories);
   const names = categories.state.status === 'ready' ? categories.state.data : null;
@@ -78,10 +81,52 @@ export function PanouScreen() {
                 <ListRow icon={<ClipboardList size={20} />} title={t('proc.title')} detail={t('proc.tileHint')} to={SUPPORT_PROCEDURES_PATH} />
               </ListRows>
             </section>
+            {manager && <TeamLoad />}
           </div>
         </>
       )}
     </div>
+  );
+}
+
+/** C36b, managers: what each member of the team has open, waiting and late; a row opens that member's requests. */
+function TeamLoad() {
+  const { t } = useI18n();
+  const { state, reload } = useLiveData(fetchTeamLoad, TEAM_SIGNALS, 'support-team-load');
+  return (
+    <section className={`${adminStyles.section} ${styles.panouTeam}`} aria-labelledby="panou-team">
+      <h2 id="panou-team" className={adminStyles.sectionTitle}>
+        {t('support.team.title')}
+      </h2>
+      {state.status === 'loading' && <ListRowsSkeleton count={2} label={t('common.loading')} />}
+      {state.status === 'error' && <LoadError message={t('support.team.loadError')} onRetry={reload} />}
+      {state.status === 'ready' && (
+        <ListRows label={t('support.team.title')}>
+          {state.data.members.map((m) => (
+            <MemberRow key={m.id} m={m} />
+          ))}
+        </ListRows>
+      )}
+    </section>
+  );
+}
+
+function MemberRow({ m }: { m: TeamMember }) {
+  const { t, lang } = useI18n();
+  return (
+    <ListRow
+      icon={<Users size={20} />}
+      title={m.name || m.display_id}
+      detail={[m.display_id, t(`admin.team.level.${m.level}`)].join(' · ')}
+      status={
+        <>
+          <StatusPill tone={toneOf('grey')}>{t('support.team.open', { n: formatDecimal(lang, m.open) })}</StatusPill>
+          <StatusPill tone={toneOf('grey')}>{t('support.team.waiting', { n: formatDecimal(lang, m.waiting) })}</StatusPill>
+          {m.over_24 > 0 && <StatusPill tone={toneOf('amber')}>{t('support.team.late', { n: formatDecimal(lang, m.over_24) })}</StatusPill>}
+        </>
+      }
+      to={`${SUPPORT_REQUESTS_PATH}?responsabil=${m.id}`}
+    />
   );
 }
 

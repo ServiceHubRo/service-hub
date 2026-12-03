@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
-import { adminToken, createAgent, newPage, rpc, signInAgent, type Agent } from './agent';
+import { adminToken, appToken, createAgent, newPage, rpc, signInAgent, type Agent } from './agent';
 import {
   BACKEND,
   SEED,
@@ -150,6 +150,63 @@ test.describe('support manager (C36a)', () => {
       await expect(detailPane(mgPage).getByText(/^Escaladată de/)).toHaveCount(0);
       await agPage.reload();
       await expect(agPage.getByLabel('Răspuns către utilizator')).toBeVisible();
+      await mgPage.close();
+      await agPage.close();
+    } finally {
+      await withdraw(manager);
+    }
+  });
+
+  test('a manager sees the load of the team in Panou and approves a procedure an agent proposed', async ({ browser }) => {
+    test.setTimeout(240_000);
+    const manager = await createAgent('manager');
+    const agent = await createAgent();
+    try {
+      // The agent proposes a procedure and sends it for approval (as the app does, through the API).
+      const agPage = await newPage(browser);
+      await signInAgent(agPage, agent);
+      const token = await appToken(agPage);
+      const title = `Procedură de test ${stamp()}`;
+      const created = await rpc(token, 'staff_procedure_create', {
+        p_procedure: { category: 'access' },
+        p_content_ro: {
+          title,
+          applies_when: 'Când un client raportează situația de test.',
+          purpose: 'Situația este tratată la fel de fiecare membru al echipei.',
+          steps: ['Verifică solicitarea și contul.', 'Răspunde clientului cu pașii din aplicație.'],
+          escalation: 'Escaladează când situația cere o decizie a administratorului.',
+        },
+        p_content_en: null,
+        p_request_id: randomUUID(),
+      });
+      expect(created.ok, JSON.stringify(created.body)).toBe(true);
+      const { id, version_id } = created.body as { id: string; version_id: string };
+      const sent = await rpc(token, 'staff_procedure_step', { p_version_id: version_id, p_step: 'submit', p_request_id: randomUUID() });
+      expect(sent.ok, JSON.stringify(sent.body)).toBe(true);
+
+      // The manager: its Panou lists the team with each member's load, and a row opens that member's requests.
+      const mgPage = await newPage(browser);
+      await signInAgent(mgPage, manager);
+      await expect(h1(mgPage)).toHaveText('Panou');
+      const team = mgPage.getByRole('region', { name: 'Echipa' });
+      await expect(team).toBeVisible();
+      await expect(team.getByRole('listitem').filter({ hasText: agent.displayId })).toContainText('Deschise: 0');
+      await expectNoHorizontalScroll(mgPage);
+      await expectAccessible(mgPage, 'Panou (manager)');
+      await shot(mgPage, 'c36b-manager-panou', name());
+      await team.getByRole('link').filter({ hasText: agent.displayId }).click();
+      await expect(mgPage).toHaveURL(/\/suport\/solicitari\?responsabil=/);
+
+      // It approves and publishes the procedure; the agent reads it.
+      await mgPage.goto(`/suport/proceduri/${id}`);
+      await expect(mgPage.getByRole('heading', { name: 'De aprobat' })).toBeVisible();
+      await expectNoHorizontalScroll(mgPage);
+      await shot(mgPage, 'c36b-manager-review', name());
+      await mgPage.getByRole('button', { name: 'Aprobă și publică' }).click();
+      await expect(mgPage.getByRole('heading', { name: 'De aprobat' })).toHaveCount(0);
+      await agPage.goto(`/suport/proceduri/${id}`);
+      await expect(agPage.getByRole('heading', { name: title })).toBeVisible();
+      await expect(agPage.getByRole('heading', { name: 'De aprobat' })).toHaveCount(0);
       await mgPage.close();
       await agPage.close();
     } finally {
