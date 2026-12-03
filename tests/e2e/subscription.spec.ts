@@ -270,8 +270,8 @@ test.describe('subscription', () => {
     await expect(page.getByText('100 RON', { exact: true }).first()).toBeVisible();
     const periods = page.getByRole('group', { name: 'How often you pay' });
     await expect(periods.getByRole('radio', { name: /^Monthly/ })).toBeChecked();
-    await expect(periods.getByText('1,020 RON')).toBeVisible();
-    await expect(periods.getByText('about 85 RON a month')).toBeVisible();
+    await expect(periods.getByText('Total 948 RON')).toBeVisible();
+    await expect(periods.getByText('79 RON', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Activate subscription' })).toBeVisible();
     await expectNoHorizontalScroll(page);
     await shot(page, 't14-subscription-en', name());
