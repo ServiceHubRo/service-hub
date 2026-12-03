@@ -2659,6 +2659,7 @@ export type Database = {
           season_reminders: boolean
           service_reminders: boolean
           share_history: boolean
+          support_level: string | null
           suspended: boolean
           terms_accepted_at: string | null
           terms_version: string | null
@@ -2693,6 +2694,7 @@ export type Database = {
           season_reminders?: boolean
           service_reminders?: boolean
           share_history?: boolean
+          support_level?: string | null
           suspended?: boolean
           terms_accepted_at?: string | null
           terms_version?: string | null
@@ -2727,6 +2729,7 @@ export type Database = {
           season_reminders?: boolean
           service_reminders?: boolean
           share_history?: boolean
+          support_level?: string | null
           suspended?: boolean
           terms_accepted_at?: string | null
           terms_version?: string | null
@@ -4482,6 +4485,7 @@ export type Database = {
           created_at: string
           escalated_at: string | null
           escalated_by: string | null
+          escalated_to: string | null
           escalation_reason: string | null
           first_response_at: string | null
           former_author_id: string | null
@@ -4508,6 +4512,7 @@ export type Database = {
           created_at?: string
           escalated_at?: string | null
           escalated_by?: string | null
+          escalated_to?: string | null
           escalation_reason?: string | null
           first_response_at?: string | null
           former_author_id?: string | null
@@ -4534,6 +4539,7 @@ export type Database = {
           created_at?: string
           escalated_at?: string | null
           escalated_by?: string | null
+          escalated_to?: string | null
           escalation_reason?: string | null
           first_response_at?: string | null
           former_author_id?: string | null
@@ -5139,7 +5145,7 @@ export type Database = {
         Returns: Json
       }
       admin_grant_support: {
-        Args: { p_account: string; p_reason: string; p_request_id: string }
+        Args: { p_account: string; p_level?: string; p_reason: string; p_request_id: string }
         Returns: Json
       }
       admin_help_delete_article: {
@@ -5304,6 +5310,10 @@ export type Database = {
           p_title_en: string
           p_title_ro: string
         }
+        Returns: Json
+      }
+      admin_set_support_level: {
+        Args: { p_level: string; p_reason: string; p_request_id: string; p_user_id: string }
         Returns: Json
       }
       admin_set_account_suspended: {
@@ -9300,6 +9310,7 @@ export type Database = {
         Args: { p_category: string; p_status: string }
         Returns: boolean
       }
+      support_team_load: { Args: never; Returns: Json }
       support_take_request: {
         Args: { p_id: string; p_request_id: string }
         Returns: Json

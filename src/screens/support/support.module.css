@@ -73,3 +73,13 @@
     grid-column: span 2;
   }
 }
+
+/* Two pills in the head of a detail (the level and the state), one under the other at the right edge. */
+.pillStack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  max-width: 45vw;
+  text-align: right;
+}

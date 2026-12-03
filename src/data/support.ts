@@ -50,12 +50,16 @@ export async function supportSetSuggestionStatus(id: string, status: SuggestionS
 
 // ------------------------------------------------------------------ Admin → Platformă → Echipa de suport
 
+/** The level of a support account (C36a): a manager does what an agent does and gives requests to colleagues. */
+export type SupportLevel = 'agent' | 'manager';
+
 export interface SupportAgent {
   id: string;
   display_id: string;
   name: string | null;
   email: string | null;
   suspended: boolean;
+  level: SupportLevel;
   /** The agent set up its authenticator app: until then the role gives no access. */
   mfa_ready: boolean;
   granted_at: string | null;
@@ -85,11 +89,21 @@ export async function adminListSupportAgents(): Promise<SupportTeam> {
 }
 
 /** `account`: the account ID (C-00012) or its email. */
-export async function adminGrantSupport(account: string, reason: string, requestId: string): Promise<{ id: string; display_id: string }> {
-  return (await call('admin_grant_support', { p_account: account, p_reason: reason, p_request_id: requestId })) as unknown as {
+export async function adminGrantSupport(
+  account: string,
+  reason: string,
+  requestId: string,
+  level: SupportLevel = 'agent',
+): Promise<{ id: string; display_id: string; level: SupportLevel }> {
+  return (await call('admin_grant_support', { p_account: account, p_reason: reason, p_request_id: requestId, p_level: level })) as unknown as {
     id: string;
     display_id: string;
+    level: SupportLevel;
   };
+}
+
+export async function adminSetSupportLevel(userId: string, level: SupportLevel, reason: string, requestId: string): Promise<void> {
+  await call('admin_set_support_level', { p_user_id: userId, p_level: level, p_reason: reason, p_request_id: requestId });
 }
 
 export async function adminRevokeSupport(userId: string, reason: string, requestId: string): Promise<void> {

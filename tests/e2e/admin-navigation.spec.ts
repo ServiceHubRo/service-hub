@@ -153,7 +153,7 @@ const FUNCTIONS = (page: Page): Fn[] => [
   { zone: 'Platformă', item: 'Notificări flotă eșuate', path: '/admin/platforma/notificari-flota', title: 'Notificări flotă eșuate' },
   // A2
   { zone: 'Platformă', item: 'Echipa de suport', path: '/admin/platforma/echipa', title: 'Echipa de suport', shows: async () => {
-      await expect(page.getByRole('button', { name: 'Numește un agent' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Numește în echipă' })).toBeVisible();
     },
   },
   // A6
@@ -315,7 +315,12 @@ test.describe('A1 — admin navigation', () => {
     expect(await historyLength(page), 'replaced, not added').toBe(before);
 
     // Booking: Activitate → Programări → fișă → „‹ Programări” → „‹ Activitate” → Back.
-    await adminZoneLink(page, 'Activitate').click();
+    // The sidebar's „Activitate” gets its badge (reported reviews) a moment after the page loads and the link
+    // is drawn again: a tap that lands in between does not navigate. Tap until the zone is open.
+    await expect(async () => {
+      await adminZoneLink(page, 'Activitate').click();
+      await expect(main(page).getByRole('link', { name: /^Programări/ })).toBeVisible({ timeout: 4_000 });
+    }).toPass({ timeout: 30_000 });
     await main(page).getByRole('link', { name: /^Programări/ }).click();
     await page.getByLabel('Caută după cod, număr, client sau service').fill(s.bookingRef);
     await (await chooseRow(page, 'Programări', s.bookingRef)).getByRole('link', { name: 'Deschide programarea' }).click();

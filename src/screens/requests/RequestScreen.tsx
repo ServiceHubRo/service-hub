@@ -124,7 +124,12 @@ export function RequestDetail({ mode, requestId, onChanged }: { mode: 'support' 
   const [r, categories, staff] = state.data;
   const closed = r.status === 'closed';
   const escalated = r.escalated_at !== null;
-  const editable = !closed && (mode === 'admin' || !escalated);
+  // A manager (C36a) gives requests to colleagues and answers what agents escalated to the managers; the
+  // database says whether the caller may act on this one.
+  const manager = mode === 'support' && session.profile?.support_level === 'manager';
+  const lead = mode === 'admin' || manager;
+  const mayAct = r.can_act ?? (mode === 'admin' || !escalated);
+  const editable = !closed && mayAct;
   const authorName = r.author
     ? [r.author.display_id, r.author.name].filter(Boolean).join(' · ')
     : r.former_author
@@ -171,8 +176,10 @@ export function RequestDetail({ mode, requestId, onChanged }: { mode: 'support' 
         <div className={styles.banner} data-tone="escalated" role="note">
           <strong>{t('support.detail.escalatedBanner', { who: staffName(r.escalated_by) || '—', date: whenText(lang, r.escalated_at!) })}</strong>
           {r.escalation_reason && <span>{t('support.detail.escalatedReason', { reason: r.escalation_reason })}</span>}
-          {mode === 'support' && <span className={styles.muted}>{t('support.detail.escalatedAgent')}</span>}
-          {mode === 'admin' && !held && <ReturnAction request={r} onDone={refresh} />}
+          {mode === 'support' && !mayAct && (
+            <span className={styles.muted}>{t(r.escalated_to === 'manager' ? 'support.detail.escalatedManagers' : 'support.detail.escalatedAgent')}</span>
+          )}
+          {((mode === 'admin' && !held) || (manager && mayAct)) && <ReturnAction request={r} onDone={refresh} />}
         </div>
       )}
 
@@ -202,7 +209,7 @@ export function RequestDetail({ mode, requestId, onChanged }: { mode: 'support' 
           <dt>{t('support.detail.responsible')}</dt>
           <dd>{r.assigned ? staffName(r.assigned) : t('support.inbox.unassigned')}</dd>
         </dl>
-        {editable && <Responsible request={r} me={me} staff={staff} admin={mode === 'admin'} onDone={refresh} />}
+        {editable && <Responsible request={r} me={me} staff={staff} admin={mode === 'admin'} lead={lead} onDone={refresh} />}
       </Card>
 
       {/* A5: the team's procedures for this kind of request, read in place. */}
@@ -217,9 +224,9 @@ export function RequestDetail({ mode, requestId, onChanged }: { mode: 'support' 
       {editable && r.author && <ReplyForm request={r} onDone={refresh} />}
       {editable && <StatusForm request={r} onDone={refresh} />}
 
-      <Notes request={r} canWrite={mode === 'admin' || !escalated} onDone={refresh} />
+      <Notes request={r} canWrite={mayAct} onDone={refresh} />
 
-      {mode === 'support' && editable && <EscalateAction request={r} onDone={refresh} />}
+      {mode === 'support' && editable && <EscalateAction request={r} toManagers={!manager && staff.some((s) => s.level === 'manager')} onDone={refresh} />}
       {mode === 'admin' && <HoldSection request={r} onDone={refresh} />}
     </DetailPane>
   );
@@ -289,15 +296,30 @@ function HoldSection({ request, onDone }: { request: StaffRequestDetail; onDone:
 
 /**
  * Who is responsible. An agent takes a request nobody has, or one already theirs; giving a request
- * to someone, or taking it from a colleague, is the admin's (Eduard, 2 Dec 2026).
+ * to someone, or taking it from a colleague, is the admin's and the manager's (Eduard, 2 and 3 Dec 2026);
+ * a manager gives to the team, never to an admin.
  */
-function Responsible({ request, me, staff, admin, onDone }: { request: StaffRequestDetail; me: string; staff: StaffRef[]; admin: boolean; onDone: () => Promise<void> }) {
+function Responsible({
+  request,
+  me,
+  staff,
+  admin,
+  lead,
+  onDone,
+}: {
+  request: StaffRequestDetail;
+  me: string;
+  staff: StaffRef[];
+  admin: boolean;
+  lead: boolean;
+  onDone: () => Promise<void>;
+}) {
   const { t, lang } = useI18n();
-  const others = staff.filter((s) => s.id !== request.assigned?.id);
+  const others = staff.filter((s) => s.id !== request.assigned?.id && (admin || s.role !== 'admin'));
   const [to, setTo] = useState(others[0]?.id ?? '');
   const chosen = others.some((s) => s.id === to) ? to : (others[0]?.id ?? '');
-  const canTake = request.assigned?.id !== me && (admin || !request.assigned);
-  const canGive = admin && others.length > 0;
+  const canTake = request.assigned?.id !== me && (lead || !request.assigned);
+  const canGive = lead && others.length > 0;
   if (!canTake && !canGive) return null;
   return (
     <div className={styles.actions} style={{ marginTop: 12 }}>
@@ -465,14 +487,14 @@ function Notes({ request, canWrite, onDone }: { request: StaffRequestDetail; can
   );
 }
 
-function EscalateAction({ request, onDone }: { request: StaffRequestDetail; onDone: () => Promise<void> }) {
+function EscalateAction({ request, toManagers, onDone }: { request: StaffRequestDetail; toManagers: boolean; onDone: () => Promise<void> }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLButtonElement>(null);
   return open ? (
     <ConfirmPanel
       title={t('support.detail.escalate')}
-      body={t('support.detail.escalateBody')}
+      body={t(toManagers ? 'support.detail.escalateBodyManagers' : 'support.detail.escalateBody')}
       textLabel={t('support.detail.reason')}
       textRequired
       confirmLabel={t('support.detail.escalate')}

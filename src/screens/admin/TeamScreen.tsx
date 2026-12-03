@@ -9,6 +9,7 @@ import { LoadError } from '../../components/LoadError';
 import { InlinePanel } from '../../components/InlinePanel';
 import { DetailPane, ListDetailLayout } from '../../components/ListDetailLayout';
 import { ListRow, ListRows, ListRowsSkeleton } from '../../components/ListRow';
+import { SelectField } from '../../components/SelectField';
 import { TextArea } from '../../components/TextArea';
 import { adminZoneBack } from '../../app/adminZones';
 import { canRetryRpc, rpcErrorMessage, toRpcError } from '../../data/rpc';
@@ -16,8 +17,10 @@ import {
   adminGrantSupport,
   adminListSupportAgents,
   adminRevokeSupport,
+  adminSetSupportLevel,
   SUPPORT_REASON_MAX,
   type SupportAgent,
+  type SupportLevel,
 } from '../../data/support';
 import { useI18n } from '../../i18n/context';
 import type { Lang } from '../../i18n/translate';
@@ -84,9 +87,9 @@ export function TeamScreen() {
       {granting && (
         <InlinePanel title={t('admin.team.grant.title')} onClose={() => setGranting(false)}>
           <GrantForm
-            onGranted={(displayId) => {
+            onGranted={(displayId, level) => {
               setGranting(false);
-              setNotice(t('admin.team.granted', { id: displayId }));
+              setNotice(t('admin.team.granted', { id: displayId, level: t(`admin.team.levelName.${level}`) }));
               reload();
             }}
             onCancel={() => setGranting(false)}
@@ -117,7 +120,12 @@ export function TeamScreen() {
                 icon={<UserCog size={20} />}
                 title={a.name || t('admin.noName')}
                 detail={[a.display_id, a.email].filter(Boolean).join(' · ')}
-                status={<AgentPill agent={a} />}
+                status={
+                  <>
+                    <LevelPill level={a.level} />
+                    <AgentPill agent={a} />
+                  </>
+                }
                 attention={!a.suspended && !a.mfa_ready}
                 selected={wide && a.id === selectedId}
                 onSelect={() => select(a.id)}
@@ -168,6 +176,10 @@ export function TeamScreen() {
                 setNotice(t('admin.team.revoked', { id: chosen.display_id }));
                 reload();
               }}
+              onLevel={(level) => {
+                setNotice(t('admin.team.levelChanged', { id: chosen.display_id, level: t(`admin.team.levelName.${level}`) }));
+                reload();
+              }}
             />
           )
         }
@@ -187,9 +199,16 @@ function AgentPill({ agent }: { agent: SupportAgent }) {
   );
 }
 
-function GrantForm({ onGranted, onCancel }: { onGranted: (displayId: string) => void; onCancel: () => void }) {
+/** Manager in amber (it can do more), agent in grey: the words say it too. */
+function LevelPill({ level }: { level: SupportLevel }) {
+  const { t } = useI18n();
+  return <Pill tone={level === 'manager' ? 'blue' : 'grey'}>{t(`admin.team.level.${level}`)}</Pill>;
+}
+
+function GrantForm({ onGranted, onCancel }: { onGranted: (displayId: string, level: SupportLevel) => void; onCancel: () => void }) {
   const { t, lang } = useI18n();
   const [account, setAccount] = useState('');
+  const [level, setLevel] = useState<SupportLevel>('agent');
   const [reason, setReason] = useState('');
   const [missing, setMissing] = useState<{ account: boolean; reason: boolean }>({ account: false, reason: false });
 
@@ -206,6 +225,15 @@ function GrantForm({ onGranted, onCancel }: { onGranted: (displayId: string) => 
           setAccount(e.target.value);
           setMissing((m) => ({ ...m, account: false }));
         }}
+      />
+      <SelectField
+        label={t('admin.team.level')}
+        value={level}
+        onChange={(e) => setLevel(e.target.value as SupportLevel)}
+        options={[
+          { value: 'agent', label: t('admin.team.level.agent') },
+          { value: 'manager', label: t('admin.team.level.manager') },
+        ]}
       />
       <TextArea
         label={t('admin.team.reason')}
@@ -226,10 +254,11 @@ function GrantForm({ onGranted, onCancel }: { onGranted: (displayId: string) => 
             setMissing(gaps);
             return;
           }
-          const res = await adminGrantSupport(account.trim(), reason.trim(), requestId);
+          const res = await adminGrantSupport(account.trim(), reason.trim(), requestId, level);
           setAccount('');
           setReason('');
-          onGranted(res.display_id);
+          setLevel('agent');
+          onGranted(res.display_id, res.level);
         }}
         errorMessage={(e) => teamError(lang, e)}
         canRetry={canRetryRpc}
@@ -241,10 +270,12 @@ function GrantForm({ onGranted, onCancel }: { onGranted: (displayId: string) => 
   );
 }
 
-function AgentDetail({ agent, onRevoked }: { agent: SupportAgent; onRevoked: () => void }) {
+function AgentDetail({ agent, onRevoked, onLevel }: { agent: SupportAgent; onRevoked: () => void; onLevel: (level: SupportLevel) => void }) {
   const { t, lang } = useI18n();
-  const [confirming, setConfirming] = useState(false);
+  const [confirming, setConfirming] = useState<'revoke' | 'level' | null>(null);
   const revokeRef = useRef<HTMLButtonElement>(null);
+  const levelRef = useRef<HTMLButtonElement>(null);
+  const target: SupportLevel = agent.level === 'manager' ? 'agent' : 'manager';
 
   return (
     <DetailPane
@@ -252,9 +283,32 @@ function AgentDetail({ agent, onRevoked }: { agent: SupportAgent; onRevoked: () 
       icon={<UserCog size={20} />}
       title={agent.name || t('admin.noName')}
       detail={[agent.display_id, agent.email].filter(Boolean).join(' · ')}
-      status={<AgentPill agent={agent} />}
+      status={
+        <div className={supportStyles.pillStack}>
+          <LevelPill level={agent.level} />
+          <AgentPill agent={agent} />
+        </div>
+      }
       panel={
-        confirming ? (
+        confirming === 'level' ? (
+          <ConfirmPanel
+            title={t(`admin.team.setLevel.${target}`)}
+            body={t(`admin.team.setLevel.confirm.${target}`, { id: agent.display_id })}
+            textLabel={t('admin.team.reason')}
+            textRequired
+            confirmLabel={t(`admin.team.setLevel.${target}`)}
+            errorMessage={(e) => (toRpcError(e).code === 'not_found' ? t('admin.team.err.gone') : rpcErrorMessage(lang, e))}
+            onConfirm={async (reason, requestId) => {
+              await adminSetSupportLevel(agent.id, target, reason, requestId);
+              setConfirming(null);
+              onLevel(target);
+            }}
+            onCancel={() => {
+              setConfirming(null);
+              requestAnimationFrame(() => levelRef.current?.focus());
+            }}
+          />
+        ) : confirming === 'revoke' ? (
           <ConfirmPanel
             title={t('admin.team.revoke')}
             body={t('admin.team.revoke.confirm', { id: agent.display_id })}
@@ -268,16 +322,21 @@ function AgentDetail({ agent, onRevoked }: { agent: SupportAgent; onRevoked: () 
               onRevoked();
             }}
             onCancel={() => {
-              setConfirming(false);
+              setConfirming(null);
               requestAnimationFrame(() => revokeRef.current?.focus());
             }}
           />
         ) : undefined
       }
       actions={
-        <Button ref={revokeRef} variant="secondary" onClick={() => setConfirming(true)}>
-          {t('admin.team.revoke')}
-        </Button>
+        <>
+          <Button ref={levelRef} variant="secondary" onClick={() => setConfirming('level')}>
+            {t(`admin.team.setLevel.${target}`)}
+          </Button>
+          <Button ref={revokeRef} variant="secondary" onClick={() => setConfirming('revoke')}>
+            {t('admin.team.revoke')}
+          </Button>
+        </>
       }
     >
       {agent.granted_at && <p className={styles.muted}>{t('admin.team.since', { date: day(lang, agent.granted_at) })}</p>}

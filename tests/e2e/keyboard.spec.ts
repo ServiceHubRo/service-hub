@@ -201,6 +201,22 @@ interface Form {
   errors?: (page: Page) => Promise<void>;
 }
 
+/**
+ * The page's height once it stopped growing: a screen whose sections load one after the other (Cont) is
+ * longer a moment later, and a baseline taken before that would read the late content as a gap left by
+ * the keyboard (it failed one run in three on a slow runner).
+ */
+async function settledHeight(page: Page): Promise<number> {
+  let last = -1;
+  for (let i = 0; i < 40; i++) {
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    if (height === last) return height;
+    last = height;
+    await page.waitForTimeout(300);
+  }
+  return last;
+}
+
 async function checkForm(page: Page, form: Form, results: string[]) {
   for (const s of SIZES) {
     await setSize(page, s);
@@ -209,7 +225,7 @@ async function checkForm(page: Page, form: Form, results: string[]) {
       const where = `${form.label} @${s.width} ${mode}`;
       const fields = await fieldsOf(page);
       expect(fields.length, `${where}: fields`).toBeGreaterThan(0);
-      const gapBefore = await page.evaluate(() => document.documentElement.scrollHeight);
+      const gapBefore = await settledHeight(page);
       for (const field of fields) {
         await field.focus();
         await openKeyboard(page, s, mode);
@@ -235,7 +251,7 @@ async function checkForm(page: Page, form: Form, results: string[]) {
       await expect(page.locator('html'), `${where}: keyboard gone`).not.toHaveAttribute('data-keyboard', '');
       const navBottom = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-bottom')) || 0);
       if ((await page.locator('header').count()) > 0 && s.width < 1024) expect(navBottom, `${where}: the bar is back`).toBeGreaterThan(40);
-      expect(Math.abs((await page.evaluate(() => document.documentElement.scrollHeight)) - gapBefore), `${where}: no gap`).toBeLessThanOrEqual(2);
+      expect(Math.abs((await settledHeight(page)) - gapBefore), `${where}: no gap`).toBeLessThanOrEqual(2);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${where}: no sideways scroll`).toBe(true);
 
       if (form.submit) {

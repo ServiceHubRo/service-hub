@@ -181,19 +181,19 @@ test.describe('support agent (A2)', () => {
     await adminOpen(page, 'Platformă', 'Echipa de suport');
     await expect(h1(page)).toHaveText('Echipa de suport');
 
-    // „Numește un agent” top right opens the form in the page; a reason is required; a shop account is refused.
-    await page.getByRole('button', { name: 'Numește un agent' }).click();
+    // „Numește în echipă” top right opens the form in the page; a reason is required; a shop account is refused.
+    await page.getByRole('button', { name: 'Numește în echipă' }).click();
     await page.getByLabel('ID cont sau email').fill(email);
-    await page.getByRole('button', { name: 'Numește agentul' }).click();
+    await page.getByRole('button', { name: 'Numește', exact: true }).click();
     await expect(page.getByText('Scrie motivul.')).toBeVisible();
     await page.getByLabel('ID cont sau email').fill(SEED.shop);
     await page.getByLabel('Motiv').fill('Angajat nou, suport');
-    await page.getByRole('button', { name: 'Numește agentul' }).click();
+    await page.getByRole('button', { name: 'Numește', exact: true }).click();
     await expect(page.getByText('Doar un cont de client poate deveni agent de suport.')).toBeVisible();
 
     await page.getByLabel('ID cont sau email').fill(email);
-    await page.getByRole('button', { name: /^(Numește agentul|Încearcă din nou)$/ }).click();
-    const notice = page.getByRole('status').filter({ hasText: /este agent de suport/ });
+    await page.getByRole('button', { name: /^(Numește|Încearcă din nou)$/ }).click();
+    const notice = page.getByRole('status').filter({ hasText: /este acum agent de suport/ });
     await expect(notice).toBeVisible();
     const displayId = /E-\d{5}/.exec((await notice.textContent()) ?? '')![0];
     // One row per agent (page template A); the chosen one beside the list, or in its place on a phone.
