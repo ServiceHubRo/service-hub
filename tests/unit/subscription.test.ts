@@ -193,19 +193,19 @@ describe('billing periods', () => {
   // The same figures as tests/sql/91_billing_periods.sql (subscription_period_price).
   const table: [number, number, number, number][] = [
     [149, 1, 0, 149],
-    [149, 3, 5, 425],
-    [149, 6, 10, 805],
-    [149, 12, 15, 1520],
-    [99, 3, 5, 282],
-    [99, 6, 10, 535],
-    [99, 12, 15, 1010],
-    [19, 3, 5, 54],
-    [19, 6, 10, 103],
-    [19, 12, 15, 194],
+    [149, 3, 7, 415.71],
+    [149, 6, 14, 768.84],
+    [149, 12, 21, 1412.52],
+    [99, 3, 7, 276.21],
+    [99, 6, 14, 510.84],
+    [99, 12, 21, 938.52],
+    [19, 3, 7, 53.01],
+    [19, 6, 14, 98.04],
+    [19, 12, 21, 180.12],
     [79.5, 1, 15, 79.5],
   ];
 
-  it('prices a period in whole lei, the same in the app and on the server', () => {
+  it('prices a period to the cent, the same in the app and on the server', () => {
     for (const [monthly, months, discount, expected] of table) {
       expect(periodPrice(monthly, months, discount), `${monthly} × ${months}`).toBe(expected);
       expect(serverPeriodPrice(monthly, months, discount), `${monthly} × ${months} (server)`).toBe(expected);
@@ -214,8 +214,8 @@ describe('billing periods', () => {
 
   it('charges the period for the shop and its paid colleagues', () => {
     expect(periodTotal(row({ price_ron: 149, seat_price_ron: 19, seats: 2 }))).toBe(187);
-    expect(periodTotal(row({ price_ron: 149, seat_price_ron: 19, seats: 2, billing_months: 12, period_discount: 15 }))).toBe(1908);
-    expect(periodTotal(row({ price_ron: 99, billing_months: 3, period_discount: 5 }))).toBe(282);
+    expect(periodTotal(row({ price_ron: 149, seat_price_ron: 19, seats: 2, billing_months: 12, period_discount: 21 }))).toBe(1772.76);
+    expect(periodTotal(row({ price_ron: 99, billing_months: 3, period_discount: 7 }))).toBe(276.21);
   });
 
   it('knows the periods Stripe sells', () => {

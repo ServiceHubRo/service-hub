@@ -251,7 +251,7 @@ function PeriodChoice({ offers, months, onChange }: { offers: PeriodOffer[]; mon
                 <span className={styles.discount}>{t('sub.period.discount', { n: formatPercent(lang, o.discountPercent) })}</span>
               )}
             </span>
-            <span className={styles.periodTotal}>{formatMoney(lang, Math.round(o.monthlyRon))}</span>
+            <span className={styles.periodTotal}>{formatMoney(lang, o.monthlyRon)}</span>
             <span className={styles.muted}>{t('sub.period.perMonth')}</span>
             {o.months > 1 && <span className={styles.muted}>{t('sub.period.total', { total: formatMoney(lang, o.totalRon) })}</span>}
           </span>

@@ -12,11 +12,11 @@ export function isBillingMonths(v: unknown): v is BillingMonths {
   return typeof v === 'number' && (BILLING_MONTHS as readonly number[]).includes(v);
 }
 
-/** A monthly price for a period: the same for one month, else months × price less the discount, in whole lei. */
+/** A monthly price for a period: the same for one month, else months × price less the discount, to the cent. */
 export function periodPrice(monthly: number, months: number, discountPercent: number): number {
   if (!(months > 1)) return Number(monthly);
   const cents = Math.round(Number(monthly) * 100) * months * (100 - (Number(discountPercent) || 0));
-  return Math.round(cents / 10_000);
+  return Math.round(cents / 100) / 100;
 }
 
 /** Stripe's `recurring` for a period (a month stays `{ interval: 'month' }`, as before). */

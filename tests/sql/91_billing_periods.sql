@@ -11,23 +11,23 @@ select test.eq(period_discount_3, 7.00::numeric(5,2), '3 months: 7% off'),
 from test.original_settings;
 
 select test.eq(public.subscription_period_price(149, 1, 0), 149::numeric, 'a month is the monthly price'),
-       test.eq(public.subscription_period_price(149, 3, 5), 425::numeric, '149 lei: 425 lei for 3 months'),
-       test.eq(public.subscription_period_price(149, 6, 10), 805::numeric, '805 lei for 6 months'),
-       test.eq(public.subscription_period_price(149, 12, 15), 1520::numeric, '1.520 lei for 12 months'),
-       test.eq(public.subscription_period_price(99, 3, 5), 282::numeric, 'the launch price: 282 lei for 3 months'),
-       test.eq(public.subscription_period_price(99, 6, 10), 535::numeric, '535 lei for 6 months'),
-       test.eq(public.subscription_period_price(99, 12, 15), 1010::numeric, '1.010 lei for 12 months'),
-       test.eq(public.subscription_period_price(19, 3, 5), 54::numeric, 'a colleague: 54 lei for 3 months'),
-       test.eq(public.subscription_period_price(19, 6, 10), 103::numeric, '103 lei for 6 months'),
-       test.eq(public.subscription_period_price(19, 12, 15), 194::numeric, '194 lei for 12 months');
+       test.eq(public.subscription_period_price(149, 3, 7), 415.71::numeric, '149 lei: 415,71 lei for 3 months'),
+       test.eq(public.subscription_period_price(149, 6, 14), 768.84::numeric, '768,84 lei for 6 months'),
+       test.eq(public.subscription_period_price(149, 12, 21), 1412.52::numeric, '1.412,52 lei for 12 months'),
+       test.eq(public.subscription_period_price(99, 3, 7), 276.21::numeric, 'the launch price: 276,21 lei for 3 months'),
+       test.eq(public.subscription_period_price(99, 6, 14), 510.84::numeric, '510,84 lei for 6 months'),
+       test.eq(public.subscription_period_price(99, 12, 21), 938.52::numeric, '938,52 lei for 12 months'),
+       test.eq(public.subscription_period_price(19, 3, 7), 53.01::numeric, 'a colleague: 53,01 lei for 3 months'),
+       test.eq(public.subscription_period_price(19, 6, 14), 98.04::numeric, '98,04 lei for 6 months'),
+       test.eq(public.subscription_period_price(19, 12, 21), 180.12::numeric, '180,12 lei for 12 months');
 
 -- ------------------------------------------------------------------ the offers, owner only
 update public.subscriptions set price_ron = 149, seat_price_ron = 19, seats = 2 where shop_id = test.id('shop1');
 
 select test.login(test.id('owner1'));
 select test.eq(jsonb_array_length(public.my_subscription_offers()), 4, 'the owner sees four periods');
-select test.eq(o->>'total_ron', '1773', '12 months: 1.413 + 2 × 180 lei'),
-       test.eq(o->>'monthly_ron', '147.75', 'about 148 lei a month'),
+select test.eq(o->>'total_ron', '1772.76', '12 months: 1.412,52 + 2 × 180,12 lei'),
+       test.eq(o->>'monthly_ron', '147.73', 'about 147,73 lei a month'),
        test.eq(o->>'discount_percent', '21.00', 'at 21% off')
 from jsonb_array_elements(public.my_subscription_offers()) o where o->>'months' = '12';
 select test.eq(o->>'total_ron', '187.00', 'a month: 149 + 2 × 19 lei')
@@ -54,11 +54,11 @@ select public.sync_stripe_subscription('cus_periods', test.id('shop1'), jsonb_bu
   'current_period_end', (now() + interval '365 days')::text, 'billing_months', 12, 'discount_percent', 15));
 select test.eq(billing_months, 12, 'the shop pays for 12 months'),
        test.eq(period_discount, 15.00::numeric(5,2), 'with 15% off'),
-       test.eq(public.subscription_monthly_ron(sub), 159.00::numeric, 'the monthly figure is the total ÷ 12')
+       test.eq(public.subscription_monthly_ron(sub), 158.95::numeric, 'the monthly figure is the total ÷ 12')
 from public.subscriptions sub where shop_id = test.id('shop1');
 
 update public.platform_settings set period_discount_12 = 20 where id = 1;
-select test.eq(public.subscription_monthly_ron(sub), 159.00::numeric, 'a later change of the discount leaves it alone')
+select test.eq(public.subscription_monthly_ron(sub), 158.95::numeric, 'a later change of the discount leaves it alone')
 from public.subscriptions sub where shop_id = test.id('shop1');
 
 -- An unknown period or a discount out of range is not taken as it is.
