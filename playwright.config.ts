@@ -11,6 +11,10 @@ export default defineConfig({
   workers: process.env.CI ? 2 : undefined,
   forbidOnly: !!process.env.CI,
   retries: 0,
+  // A screen that loads over the network answers more slowly on the two-processor runner while the backend and
+  // the other worker are busy: three tests failed one run each on a 5-second wait for a list or a detail that
+  // arrived a moment later (Dec 2026). A wait only lasts its full time when the test fails.
+  expect: { timeout: process.env.CI ? 15_000 : 5_000 },
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: `http://localhost:${PORT}`,
