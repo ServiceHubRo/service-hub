@@ -121,6 +121,8 @@ export interface StaffRef {
   display_id: string;
   name: string | null;
   role: 'support' | 'admin';
+  /** A support account's level (C36a); null for an admin. */
+  level?: 'agent' | 'manager' | null;
 }
 
 export interface StaffRequestItem {
@@ -177,6 +179,10 @@ export interface StaffRequestDetail {
   assigned: StaffRef | null;
   assigned_at: string | null;
   escalated_at: string | null;
+  /** C36a: who it was escalated to: the managers or the admin. */
+  escalated_to?: 'manager' | 'admin' | null;
+  /** C36a: may the caller act on it (an escalated request is read-only for whoever it was not escalated to). */
+  can_act?: boolean;
   escalation_reason: string | null;
   escalated_by: StaffRef | null;
   first_response_at: string | null;

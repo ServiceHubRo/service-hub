@@ -13,6 +13,7 @@ to end.
 | Shop owner / colleague | `shop` | Sign-up as a shop; a colleague through the owner's invitation | `S-00001` | No |
 | Company member (admin, manager, driver, accountant) | `client` + a row in `company_members` | A client invited into a company (T63b) | `C-…` | No |
 | **Support agent** | `support` | **Only** an admin, in the app: Platformă → Echipa de suport (`admin_grant_support`), on a clean client account | `E-00001` | **Required** (aal2) |
+| **Support manager** (C36a) | `support`, `support_level = 'manager'` | The same appointment, with the level „Manager” (or the admin raises an agent: `admin_set_support_level`, reason required) | `E-00002` | **Required** (aal2) |
 | Platform admin | `admin` | Only in the SQL Editor: `promote_to_admin(email)` | `A-00001` | **Required** (aal2) |
 
 - Sign-up accepts only `client` and `shop` (`handle_new_user`, `complete_signup`): nobody becomes an agent
@@ -108,6 +109,30 @@ key) plus `actor_role` and `actor_display_id`, filled by a trigger at insert, so
 | Procedures: see who confirmed | ❌ | ❌ | ❌ | ❌ | ✅ |
 | Procedures: name or remove a category's responsible | ❌ | ❌ | ❌ | ❌ (reads who it is) | ✅ |
 | Procedures next to a support request | ❌ | ❌ | ❌ | ✅ published, for agents (not on a request under legal hold) | ✅ |
+
+## 3a. Support manager (C36a, Eduard, 3 Dec 2026)
+
+A level of the support role, between the agent and the admin: the same account type (`role = 'support'`, an
+`E-` ID, the second step of sign-in), with `profiles.support_level` = `agent` or `manager`. Only an admin sets
+it (`admin_grant_support(…, p_level)` when appointing, `admin_set_support_level` afterwards; reason required,
+in the audit log as `grant_support` / `set_support_level`); no column grant lets an account write it. A manager
+does everything an agent does and also:
+
+| What | Support agent | Support manager | Admin |
+|---|---|---|---|
+| Give a request to a colleague (`support_assign_request`) | ❌ (`not_allowed`) | ✅ to an agent or a manager, never to an admin (`assignee_invalid`) | ✅ |
+| Take a request from a colleague (`support_take_request`) | ❌ (`request_assigned`) | ✅ | ✅ |
+| Escalate a request (reason required) | ✅ to the managers while there is an active one, otherwise to the admin | ✅ always to the admin | — |
+| Read, answer, note, set the state of an escalated request | ❌ read only (`request_escalated`) | ✅ when it was escalated to the managers; ❌ read only when to the admin | ✅ |
+| Give an escalated request back (`admin_return_request`, reason required) | ❌ | ✅ the ones escalated to the managers | ✅ any |
+| See the load of the team (`support_team_load`: open, waiting and over 24 h per member) | ❌ | ✅ | ✅ |
+| Appoint, withdraw, change the level, suspend an account | ❌ | ❌ | ✅ |
+| Legal hold, retention jobs, exports, the audit log, the Help Center (write, publish), platform settings, subscriptions | ❌ | ❌ | ✅ |
+| A request under legal hold | ❌ answers as if it did not exist | ❌ the same | ✅ |
+
+The destination of an escalation is kept in `suggestions.escalated_to` (`manager` or `admin`); a request
+escalated without one goes to the admin (trigger `suggestions_escalated_to`). `support_can_act(me, request)` is
+the one rule behind „read only”. Internal procedures (approve, publish) follow for managers in C36b.
 
 ## 3b. Internal procedures (A5)
 

@@ -201,7 +201,8 @@ test.describe('support requests (A3a)', () => {
     await agentPage.getByLabel('Motiv').fill('Posibil acces neautorizat');
     await agentPage.getByRole('button', { name: 'Escaladează' }).last().click();
     await expect(detailPane(agentPage).getByText(/^Escaladată de E-\d{5}/)).toBeVisible();
-    await expect(detailPane(agentPage).getByText('Doar administratorul o poate modifica.')).toBeVisible();
+    // With a manager in the team the request goes to the managers first (C36a): either text is right.
+    await expect(detailPane(agentPage).getByText(/^Doar (un manager sau )?administratorul o poate modifica\.$/)).toBeVisible();
     await expect(agentPage.getByLabel('Răspuns către utilizator')).toHaveCount(0);
     await expect(agentPage.getByRole('button', { name: 'Preia solicitarea' })).toHaveCount(0);
     await expect(agentPage.getByLabel('Notă nouă')).toHaveCount(0);

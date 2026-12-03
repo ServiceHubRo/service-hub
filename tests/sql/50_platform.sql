@@ -132,7 +132,7 @@ select test.eq(
   || 'admin_retention_preview, admin_retry_fleet_event, admin_return_request, admin_review_legal_hold, admin_revoke_support, admin_security_events, admin_send_notice, '
   || 'admin_set_account_suspended, admin_set_admin_suspended, admin_set_area_mode, admin_set_company_plan, admin_set_notification_text, '
   || 'admin_set_retention_job, admin_set_service_reminder, admin_set_shop_suspended, admin_set_subscription_price, admin_set_subscription_status, '
-  || 'admin_set_suggestion_status, admin_support_stats, admin_team_admins, admin_update_category, admin_update_fleet_plan, admin_update_service, '
+  || 'admin_set_suggestion_status, admin_set_support_level, admin_support_stats, admin_team_admins, admin_update_category, admin_update_fleet_plan, admin_update_service, '
   || 'admin_update_settings, admin_update_shop, admin_vehicle_duplicates, admin_verify_phone, admin_void_history_report, admin_withdraw_notice, '
   || 'booking_thread, caller_can_write, can_read_booking, can_read_booking_money, can_read_notice, can_read_shop, can_read_thread, cancel_booking, '
   || 'cancel_email_change, check_phone_code, claim_booking, client_no_show_count, company_role, complete_job, complete_signup, confirm_booking, '
@@ -158,7 +158,7 @@ select test.eq(
   || 'support_dashboard, support_escalate_request, support_get_account, support_get_request, support_inbox, support_list_requests, support_list_staff, '
   || 'support_list_suggestion_reviews, support_list_suggestions, support_procedures_for_request, support_reply_request, support_review_suggestion_text, '
   || 'support_search_accounts, support_set_request_status, support_set_suggestion_status, support_signal_reader, support_signal_team_visible, '
-  || 'support_take_request, toggle_favorite, touch_last_active, transfer_company_admin, update_company, withdraw_quote',
+  || 'support_take_request, support_team_load, toggle_favorite, touch_last_active, transfer_company_admin, update_company, withdraw_quote',
   'functions callable only when signed in')
 from pg_proc p where p.pronamespace = 'public'::regnamespace;
 

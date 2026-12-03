@@ -64,9 +64,9 @@ export interface Agent {
  * A new agent the way it happens for real: a new client account, appointed by the admin with a reason,
  * then its authenticator app set up (through the Auth API, as the app's setup screen does).
  */
-export async function createAgent(): Promise<Agent> {
+export async function createAgent(level: 'agent' | 'manager' = 'agent'): Promise<Agent> {
   const email = await createUser('client');
-  const granted = await rpc(await adminToken(), 'admin_grant_support', { p_account: email, p_reason: 'Test A2', p_request_id: randomUUID() });
+  const granted = await rpc(await adminToken(), 'admin_grant_support', { p_account: email, p_reason: 'Test A2', p_request_id: randomUUID(), p_level: level });
   expect(granted.ok, JSON.stringify(granted.body)).toBe(true);
   const token = await passwordToken(email, PASSWORD);
   const factor = await authJson<{ id: string; totp: { secret: string } }>('factors', token, { factor_type: 'totp', friendly_name: 'Service-Hub' });

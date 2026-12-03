@@ -153,7 +153,7 @@ const FUNCTIONS = (page: Page): Fn[] => [
   { zone: 'Platformă', item: 'Notificări flotă eșuate', path: '/admin/platforma/notificari-flota', title: 'Notificări flotă eșuate' },
   // A2
   { zone: 'Platformă', item: 'Echipa de suport', path: '/admin/platforma/echipa', title: 'Echipa de suport', shows: async () => {
-      await expect(page.getByRole('button', { name: 'Numește un agent' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Numește în echipă' })).toBeVisible();
     },
   },
   // A6
