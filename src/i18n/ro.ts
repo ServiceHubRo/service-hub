@@ -760,8 +760,6 @@ export const ro = {
   'car.makePlaceholder': 'ex. Volkswagen',
   'car.modelPlaceholder': 'ex. Golf 7',
   'car.makeChoose': 'Alege marca',
-  'car.makeFrequent': 'Frecvente',
-  'car.makeOthers': 'Alte mărci',
   'car.makeOther': 'Altă marcă',
   'car.makeWrite': 'Scrie marca',
   'car.modelChoose': 'Alege modelul',

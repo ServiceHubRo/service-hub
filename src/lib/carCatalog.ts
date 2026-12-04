@@ -12,8 +12,8 @@ export interface CarMake {
   models: readonly string[];
 }
 
-/** The makes most cars in Romania have, in this order, shown first. */
-const FREQUENT: readonly CarMake[] = [
+/** Every make of the list; sorted alphabetically below, so a new one can go anywhere. */
+const MAKES: readonly CarMake[] = [
   { name: 'Dacia', models: ['1300', '1310', 'Bigster', 'Dokker', 'Duster', 'Jogger', 'Lodgy', 'Logan', 'Sandero', 'Sandero Stepway', 'Solenza', 'Spring'] },
   { name: 'Volkswagen', models: ['Amarok', 'Arteon', 'Bora', 'Caddy', 'Crafter', 'Fox', 'Golf', 'ID.3', 'ID.4', 'Jetta', 'Lupo', 'Multivan', 'Passat', 'Polo', 'Sharan', 'T-Cross', 'T-Roc', 'Tiguan', 'Touareg', 'Touran', 'Transporter', 'Up'] },
   { name: 'Skoda', models: ['Enyaq', 'Fabia', 'Kamiq', 'Karoq', 'Kodiaq', 'Octavia', 'Rapid', 'Roomster', 'Scala', 'Superb', 'Yeti'] },
@@ -26,10 +26,6 @@ const FREQUENT: readonly CarMake[] = [
   { name: 'Toyota', models: ['Auris', 'Avensis', 'Aygo', 'Camry', 'C-HR', 'Corolla', 'Highlander', 'Hilux', 'Land Cruiser', 'Prius', 'Proace', 'RAV4', 'Verso', 'Yaris'] },
   { name: 'Hyundai', models: ['Accent', 'Bayon', 'Elantra', 'Getz', 'Ioniq', 'i10', 'i20', 'i30', 'i40', 'ix35', 'Kona', 'Matrix', 'Santa Fe', 'Tucson'] },
   { name: 'Peugeot', models: ['107', '108', '206', '207', '208', '301', '307', '308', '407', '508', '2008', '3008', '5008', 'Boxer', 'Expert', 'Partner', 'Rifter'] },
-];
-
-/** The other makes, alphabetical (the list is sorted again below, so a new one can go anywhere). */
-const OTHERS: readonly CarMake[] = [
   { name: 'Alfa Romeo', models: ['147', '156', '159', 'Giulia', 'Giulietta', 'MiTo', 'Stelvio'] },
   { name: 'Chevrolet', models: ['Aveo', 'Captiva', 'Cruze', 'Lacetti', 'Matiz', 'Spark'] },
   { name: 'Chrysler', models: ['300C', 'PT Cruiser', 'Voyager'] },
@@ -69,9 +65,7 @@ const byName = (a: CarMake, b: CarMake) => a.name.localeCompare(b.name, 'en');
 const byModel = (a: string, b: string) => a.localeCompare(b, 'en', { numeric: true });
 const sortModels = (m: CarMake): CarMake => ({ name: m.name, models: [...m.models].sort(byModel) });
 
-export const FREQUENT_MAKES: readonly CarMake[] = FREQUENT.map(sortModels);
-export const OTHER_MAKES: readonly CarMake[] = OTHERS.map(sortModels).sort(byName);
-export const ALL_MAKES: readonly CarMake[] = [...FREQUENT_MAKES, ...OTHER_MAKES];
+export const ALL_MAKES: readonly CarMake[] = MAKES.map(sortModels).sort(byName);
 
 /** Spellings people used before the list, mapped to the make they mean. */
 const ALIASES: Readonly<Record<string, string>> = {

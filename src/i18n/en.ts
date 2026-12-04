@@ -762,8 +762,6 @@ export const en: Record<MessageKey, string> = {
   'car.makePlaceholder': 'e.g. Volkswagen',
   'car.modelPlaceholder': 'e.g. Golf 7',
   'car.makeChoose': 'Choose make',
-  'car.makeFrequent': 'Common',
-  'car.makeOthers': 'Other makes',
   'car.makeOther': 'Other make',
   'car.makeWrite': 'Type the make',
   'car.modelChoose': 'Choose model',

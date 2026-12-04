@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_MAKES, FREQUENT_MAKES, OTHER_MAKES, findMake, findModel } from '../../src/lib/carCatalog';
+import { ALL_MAKES, findMake, findModel } from '../../src/lib/carCatalog';
 
 describe('car catalog', () => {
   it('has no make or model twice, and no stray spaces', () => {
@@ -18,10 +18,10 @@ describe('car catalog', () => {
     }
   });
 
-  it('shows the frequent makes first and the others alphabetically', () => {
-    expect(FREQUENT_MAKES[0]?.name).toBe('Dacia');
-    const others = OTHER_MAKES.map((m) => m.name);
-    expect(others).toEqual([...others].sort((a, b) => a.localeCompare(b, 'en')));
+  it('lists the makes alphabetically', () => {
+    const names = ALL_MAKES.map((m) => m.name);
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'en')));
+    expect(names[0]).toBe('Alfa Romeo');
   });
 
   it('recognizes the make a text means', () => {

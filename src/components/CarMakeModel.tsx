@@ -1,6 +1,6 @@
 import { useState, type RefObject } from 'react';
 import { useI18n } from '../i18n/context';
-import { FREQUENT_MAKES, OTHER_MAKES, findMake, findModel } from '../lib/carCatalog';
+import { ALL_MAKES, findMake, findModel } from '../lib/carCatalog';
 import { Field } from './Field';
 import { SelectField } from './SelectField';
 import styles from './CarMakeModel.module.css';
@@ -52,11 +52,7 @@ export function CarMakeModel({ make, model, onChange, makeError, modelError, mak
           label={t('car.make')}
           error={makeError}
           value={otherMake ? OTHER : (known?.name ?? '')}
-          options={[{ value: '', label: t('car.makeChoose') }]}
-          groups={[
-            { label: t('car.makeFrequent'), options: FREQUENT_MAKES.map(makeOption) },
-            { label: t('car.makeOthers'), options: OTHER_MAKES.map(makeOption) },
-          ]}
+          options={[{ value: '', label: t('car.makeChoose') }, ...ALL_MAKES.map(makeOption)]}
           after={[{ value: OTHER, label: t('car.makeOther') }]}
           onChange={(e) => {
             const v = e.target.value;
