@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { measureHyphenBreaks } from './hyphenBreaks';
 import {
   BACKEND,
   PASSWORD,
@@ -75,6 +76,8 @@ test.describe('zones', () => {
     const waiting = page.getByRole('region', { name: `Primești o notificare când Service-Hub ajunge în ${zone.ro}` });
     await expect(waiting).toBeVisible();
     await expect(waiting.getByRole('link', { name: 'Adaugă mașina' })).toBeVisible();
+    // „Service-Hub” stays whole on its line (it broke at the hyphen on a phone, 4 Dec 2026).
+    expect(await page.evaluate(measureHyphenBreaks)).toEqual([]);
     await shot(page, 'zones-waiting', name());
 
     // Details: the town and what they need, saved without leaving the card.

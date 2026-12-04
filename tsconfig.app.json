@@ -7,6 +7,8 @@
     "moduleResolution": "bundler",
     "types": ["vite/client"],
     "jsx": "react-jsx",
+    "jsxImportSource": "service-hub-jsx",
+    "paths": { "service-hub-jsx/*": ["./src/jsx/*"] },
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,

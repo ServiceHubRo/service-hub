@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { headersFile, inlineScripts, parseHeadersFile, securityHeaders } from './src/lib/securityHeaders.ts';
@@ -36,7 +37,8 @@ export default defineConfig(({ command, mode }) => {
 
   return {
     plugins: [
-      react(),
+      // The app's own JSX runtime keeps hyphenated words whole (src/jsx); the unit tests use React's.
+      react(process.env.VITEST ? {} : { jsxImportSource: 'service-hub-jsx' }),
       {
         name: 'site-url',
         transformIndexHtml: (html: string) => html.replaceAll('%SITE_URL%', siteUrl),
@@ -104,6 +106,9 @@ export default defineConfig(({ command, mode }) => {
         },
       },
     ],
+    resolve: {
+      alias: { 'service-hub-jsx': fileURLToPath(new URL('./src/jsx', import.meta.url)) },
+    },
     build: {
       // Older than Vite's default (Chrome 111): phones with an Android System WebView that is not
       // up to date (often Huawei, without Google Play) must still run the app (T20a). Only syntax is

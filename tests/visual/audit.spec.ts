@@ -5,6 +5,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 import { fleetSetup } from '../e2e/fleet-support';
 import { measureFields, type FieldIssue } from '../e2e/fieldRules';
 import { measureColumnLines } from '../e2e/columnLines';
+import { measureHyphenBreaks } from '../e2e/hyphenBreaks';
 import { measurePatterns, type Patterns } from '../e2e/patternRules';
 import { BACKEND, PASSWORD, SEED, SEED_PASSWORD, createUser, rpcAs, serviceRest, signIn, totp, userIdOf } from '../e2e/support';
 
@@ -80,6 +81,8 @@ interface Row extends Partial<Measured> {
   patterns?: Patterns;
   /** Column lines (docs/ARCHITECTURE.md §17), from 1024 px: splits a few pixels off one another. */
   columnLines?: string[];
+  /** Hyphenated words that break at their hyphen (src/jsx keeps them whole): none expected. */
+  hyphenBreaks?: string[];
   errors: string[];
   console: string[];
 }
@@ -342,6 +345,7 @@ async function audit(page: Page, role: string, screens: Screen[], lang: 'ro' | '
         row.fields = await page.evaluate(measureFields);
         row.patterns = await page.evaluate(measurePatterns, undefined);
         if (width >= 1024) row.columnLines = await page.evaluate(measureColumnLines);
+        row.hyphenBreaks = await page.evaluate(measureHyphenBreaks);
         const bad = flagged(m) || row.fields.length > 0;
         const keep = lang === 'ro' ? ALWAYS_SHOT.has(width) || bad : bad || width === 390;
         if (keep) {
