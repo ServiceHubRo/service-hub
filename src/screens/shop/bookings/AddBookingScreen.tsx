@@ -4,6 +4,7 @@ import { ActionButton } from '../../../components/ActionButton';
 import { PageHeader } from '../../../components/PageHeader';
 import { Banner } from '../../../components/Banner';
 import { Card } from '../../../components/Card';
+import { CarMakeModel } from '../../../components/CarMakeModel';
 import { Switch } from '../../../components/Switch';
 import { EmptyState } from '../../../components/EmptyState';
 import { Field } from '../../../components/Field';
@@ -267,23 +268,7 @@ export function AddBookingScreen() {
                 />
               )}
               <div className={styles.pair}>
-                <Field
-                  label={t('car.make')}
-                  placeholder={t('car.makePlaceholder')}
-                  value={draft.make}
-                  maxLength={60}
-                  autoComplete="off"
-                  error={err('car')}
-                  onChange={(e) => set({ make: e.target.value })}
-                />
-                <Field
-                  label={t('car.model')}
-                  placeholder={t('car.modelPlaceholder')}
-                  value={draft.model}
-                  maxLength={60}
-                  autoComplete="off"
-                  onChange={(e) => set({ model: e.target.value })}
-                />
+                <CarMakeModel make={draft.make} model={draft.model} makeError={err('car')} onChange={(next) => set(next)} />
               </div>
               <div className={styles.pair}>
                 <Field

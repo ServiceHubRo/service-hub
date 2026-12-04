@@ -1,0 +1,7 @@
+/* One cell of the form's grid: the list, and under it the text field when "other" is chosen. */
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}

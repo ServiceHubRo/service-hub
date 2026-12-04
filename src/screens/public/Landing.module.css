@@ -99,6 +99,9 @@
   font-size: clamp(32px, 8.4vw, 56px);
   line-height: 1.08;
   letter-spacing: -0.03em;
+  /* Lines fill in order: the global "pretty" moved a word down to keep the last line from being short
+     ("dureze" left the second line, Eduard, 4 Dec 2026). */
+  text-wrap: wrap;
 }
 
 .highlight {

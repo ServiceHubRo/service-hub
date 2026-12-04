@@ -6,6 +6,7 @@ import { Banner } from '../../../components/Banner';
 import { Button } from '../../../components/Button';
 import { BottomBar } from '../../../components/BottomBar';
 import { Card } from '../../../components/Card';
+import { CarMakeModel } from '../../../components/CarMakeModel';
 import { DetailFacts, DetailPane, ListDetailLayout } from '../../../components/ListDetailLayout';
 import { ListRow, ListRows } from '../../../components/ListRow';
 import { Checkbox } from '../../../components/Checkbox';
@@ -242,8 +243,7 @@ export function CarStep({
         <form id={CAR_FORM_ID} className="form-contents" onSubmit={(e) => e.preventDefault()} noValidate>
           <Card className={styles.form}>
             <div className={styles.pair}>
-              <Field label={t('car.make')} placeholder={t('car.makePlaceholder')} value={draft.make} maxLength={60} autoComplete="off" onChange={(e) => set({ make: e.target.value })} />
-              <Field label={t('car.model')} placeholder={t('car.modelPlaceholder')} value={draft.model} maxLength={60} autoComplete="off" onChange={(e) => set({ model: e.target.value })} />
+              <CarMakeModel make={draft.make} model={draft.model} onChange={(next) => set(next)} />
             </div>
             <div className={styles.pair}>
               <Field

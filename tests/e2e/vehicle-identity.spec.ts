@@ -12,6 +12,7 @@ import {
   uniquePlate,
   userIdOf,
 } from './support';
+import { pickCar } from './carPick';
 
 // T66 — one logical vehicle per owner: the garage refuses the same car twice (the plate written
 // otherwise) and offers the car already there; a booking with the car typed in uses the garage car.
@@ -40,8 +41,7 @@ test.describe('vehicle identity', () => {
     await signIn(page, client, PASSWORD);
     await expect(page).toHaveURL(/\/c\/cauta/);
     await page.goto('/c/garaj/nou');
-    await page.getByLabel('Marcă').fill('Dacia');
-    await page.getByLabel('Model', { exact: true }).fill('Logan');
+    await pickCar(page, 'Dacia', 'Logan');
     await page.getByLabel('Nr. înmatriculare').fill(plate.replace(/ /g, '-').toLowerCase());
     await page.getByRole('button', { name: 'Salvează' }).click();
     await expect(page.getByText('Mașina este deja în garaj.')).toBeVisible();

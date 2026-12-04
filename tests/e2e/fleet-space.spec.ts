@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { BACKEND, PASSWORD, SEED, SEED_PASSWORD, createBookableShop, createFleetUser, expectNoHorizontalScroll, rpcAs, serviceRest, shot, signIn, uniquePlate, switchLanguage, openClientBooking
 } from './support';
 import { openAs } from './fleet-support';
+import { pickCar } from './carPick';
 
 // The company's fleet space (T63c): the admin opens the fleet from the company page, adds a vehicle
 // with the form (a plate already in the fleet is refused), assigns it to the driver, archives
@@ -63,8 +64,7 @@ test('admin adds and assigns vehicles; the driver sees only theirs', async ({ pa
   // Adds a vehicle with the form; the plate of the Transit is refused.
   await page.getByRole('link', { name: 'Vehicule', exact: true }).filter({ visible: true }).first().click();
   await page.getByRole('button', { name: 'Adaugă vehicul' }).click();
-  await page.getByLabel('Marcă').fill('Dacia');
-  await page.getByLabel('Model', { exact: true }).fill('Logan');
+  await pickCar(page, 'Dacia', 'Logan');
   await page.getByLabel('Nr. înmatriculare').fill(plate2);
   await page.getByRole('button', { name: 'Salvează vehiculul' }).click();
   await expect(page.getByText('Un vehicul activ al firmei are deja acest număr de înmatriculare.')).toBeVisible();
@@ -233,8 +233,7 @@ test('the plan: Abonament, the limits of Fleet Start, and the admin changes the 
   await expect(page.getByText('5 din 5 vehicule')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Descarcă CSV' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Adaugă vehicul' }).click();
-  await page.getByLabel('Marcă').fill('Ford');
-  await page.getByLabel('Model', { exact: true }).fill('Transit');
+  await pickCar(page, 'Ford', 'Transit');
   await page.getByRole('button', { name: 'Salvează vehiculul' }).click();
   await expect(page.getByText('Planul permite 5 vehicule active. Arhivează un vehicul sau alege un plan superior.')).toBeVisible();
 

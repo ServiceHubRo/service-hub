@@ -8,6 +8,7 @@ import { PageHeader } from '../../../components/PageHeader';
 import { Button } from '../../../components/Button';
 import { buttonClass } from '../../../components/buttonClass';
 import { Card } from '../../../components/Card';
+import { CarMakeModel } from '../../../components/CarMakeModel';
 import { EmptyState } from '../../../components/EmptyState';
 import { Field } from '../../../components/Field';
 import { LoadError } from '../../../components/LoadError';
@@ -89,8 +90,8 @@ function CarEditor({ car }: { car: Car | null }) {
   const [oilLast, setOilLast] = useState(car?.last_oil_change ?? '');
   const { state: oilStandard } = useLoad(fetchOilStandard);
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
-  const makeRef = useRef<HTMLInputElement>(null);
-  const modelRef = useRef<HTMLInputElement>(null);
+  const makeRef = useRef<HTMLElement>(null);
+  const modelRef = useRef<HTMLElement>(null);
   const plateRef = useRef<HTMLInputElement>(null);
   const yearRef = useRef<HTMLInputElement>(null);
   const vinRef = useRef<HTMLInputElement>(null);
@@ -165,8 +166,19 @@ function CarEditor({ car }: { car: Car | null }) {
         <Title className={fleetStyles.cardTitle}>{car ? t('garage.editTitle') : t('garage.add')}</Title>
         <form className={fleetStyles.stack} onSubmit={(e) => e.preventDefault()} noValidate>
           <div className={fleetStyles.formGrid}>
-            <Field ref={makeRef} label={t('car.make')} placeholder={t('car.makePlaceholder')} value={make} maxLength={60} autoComplete="off" error={errors.make} onChange={(e) => edited('make', setMake)(e.target.value)} />
-            <Field ref={modelRef} label={t('car.model')} placeholder={t('car.modelPlaceholder')} value={model} maxLength={60} autoComplete="off" error={errors.model} onChange={(e) => edited('model', setModel)(e.target.value)} />
+            <CarMakeModel
+              make={make}
+              model={model}
+              makeError={errors.make}
+              modelError={errors.model}
+              makeRef={makeRef}
+              modelRef={modelRef}
+              onChange={(next) => {
+                setMake(next.make);
+                setModel(next.model);
+                setErrors((e) => ({ ...e, make: undefined, model: undefined }));
+              }}
+            />
             <Field
               ref={plateRef}
               label={t('car.plate')}

@@ -14,6 +14,7 @@ import {
   shot,
   signIn,
 } from './support';
+import { pickCar } from './carPick';
 
 // T19c — the launch check (docs/LAUNCH_CHECK.md): the points of the "Final check" list that no
 // other browser test covered directly. Each test names the line of the list it proves.
@@ -185,8 +186,7 @@ test('the fourth active booking at the same shop is refused with a clear message
   await page.goto(`/c/service/${shopId}/programare?pas=2&serviciu=frane`);
   await page.getByRole('button', { name: /: \d+ locuri?$/ }).last().click();
   await page.getByRole('button', { name: /^\d{2}:\d{2}$/, disabled: false }).first().click();
-  await page.getByLabel('Marcă').fill('Dacia');
-  await page.getByLabel('Model').fill('Sandero');
+  await pickCar(page, 'Dacia', 'Sandero');
   await page.getByRole('button', { name: 'Trimite cererea' }).click();
   // Under the button, brought fully on screen (on a phone the button sits at the bottom).
   await expect(page.getByText('Ai deja 3 programări active la acest service.')).toBeInViewport({ ratio: 1 });

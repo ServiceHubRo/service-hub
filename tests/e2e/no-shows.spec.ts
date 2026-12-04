@@ -17,6 +17,7 @@ import {
   verifyPhoneByAdmin,
   detailPane,
 } from './support';
+import { pickCar } from './carPick';
 
 // T53 — no-shows: marked only after the slot and the grace period, the client's acknowledgement
 // from the third one, the client's dispute and the admin's decision in Moderare, the dispute's
@@ -107,8 +108,7 @@ test.describe('T53 no-shows', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Alege ziua' })).toBeVisible();
     await page.getByRole('button', { name: /: \d+ loc/ }).first().click();
     await page.getByRole('button', { name: /^\d{2}:\d{2}$/, disabled: false }).first().click();
-    await page.getByLabel('Marcă').fill('Dacia');
-    await page.getByLabel('Model').fill('Logan');
+    await pickCar(page, 'Dacia', 'Logan');
     const ack = page.getByRole('region', { name: 'Confirmă prezența' });
     await expect(ack).toContainText('Neprezentări în ultimele 90 de zile: 3.');
     await expect(page.getByRole('button', { name: 'Trimite cererea' })).toBeDisabled();

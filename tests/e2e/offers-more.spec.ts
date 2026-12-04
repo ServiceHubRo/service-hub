@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { BACKEND, PASSWORD, bucharestDay, createBookableShop, createUser, expectNoHorizontalScroll, openShopBooking, pickService, serviceRest, shot, signIn } from './support';
+import { pickCar } from './carPick';
 
 // Offers, completed (Eduard, 8 Oct): the new-client offer with a last day and chosen services, the
 // quiet-day offer; the "Doar cu ofertă" filter and the badges; "-15%" on the quiet days of step 2
@@ -106,8 +107,7 @@ test.describe('offers: last day, services, quiet days', () => {
     const date = dayLabel.split(':')[0]!;
     await quietDay.click();
     await c.getByRole('button', { name: /^\d{2}:\d{2}$/, disabled: false }).first().click();
-    await c.getByLabel('Marcă').fill('Dacia');
-    await c.getByLabel('Model').fill('Logan');
+    await pickCar(c, 'Dacia', 'Logan');
     // Brakes are not in the new-client offer: the quiet day applies.
     await expect(c.getByText('Zi cu reducere: -15% la manoperă.', { exact: false })).toBeVisible();
     await c.getByRole('button', { name: 'Trimite cererea' }).click();

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { BACKEND, PASSWORD, closeFilters, createBookableShop, createUser, expectNoHorizontalScroll, openFilters, rpcAs, serviceRest, shot, signIn, userIdOf, cardAction, selectInPanel, switchLanguage, openClientBooking } from './support';
+import { pickCar } from './carPick';
 
 // T28a — "like Booking, for car shops": the owner turns on instant confirmation; a client sees in
 // search which shops are free on a day and which confirm at once, opens the shop on its first
@@ -90,8 +91,7 @@ test.describe('instant booking', () => {
     await expect(c.getByRole('heading', { level: 1, name: 'Mașina' })).toBeVisible();
     await expect(c.getByText(`, ${free.free_slot}`).first()).toBeVisible();
     await expect(c.getByText('Programarea se confirmă imediat.')).toBeVisible();
-    await c.getByLabel('Marcă').fill('Dacia');
-    await c.getByLabel('Model').fill('Logan');
+    await pickCar(c, 'Dacia', 'Logan');
     await shot(c, 't28-step4-instant', name());
     await c.getByRole('button', { name: 'Rezervă acum' }).click();
 
