@@ -2163,3 +2163,8 @@ Partea a doua a nivelului „manager” (C36a). Schema 133, rollback în `supaba
 - **Problema:** „Service-Hub” apărea rupt la cratimă (cardul „Primești o notificare când Service-Hub ajunge în județul Brașov”, pe telefon). Regula exista din 30 oct, dar era aplicată doar în câteva componente (`KeepHyphens`), deci reapărea pe ecranele nevăzute.
 - **Rezolvarea, peste tot:** aplicația are acum propriul „JSX runtime” (`src/jsx`): orice text dintr-un element (paragraf, buton, etichetă, listă, tabel, titlu…) și din documentele legale își păstrează întregi cuvintele cu cratimă („Service-Hub”, „service-uri”, „s-a”, numele service-urilor). Textul rămâne același. Cuvintele mai lungi de 28 de caractere (adrese, linkuri) pot fi rupte, ca să nu lărgească pagina pe telefon. Niciun ecran nu mai trebuie să ceară asta.
 - **Teste:** `tests/unit/jsxHyphens.test.tsx`, `tests/e2e/hyphens.spec.ts` (toate ecranele publice, RO și EN, 390 / 820 / 1440 px, cu un detector care caută cuvinte rupte la cratimă), verificarea din `areas.spec.ts`, rândul `hyphenBreaks` din auditul vizual.
+
+### C39 — Titlul primei pagini: „dureze” rămâne pe rândul doi (Eduard, 4 dec 2026)
+
+- **Problema:** pe telefon, titlul „Programarea la service ar trebui să dureze 2 minute.” se rupea „…service / ar trebui să / dureze 2 minute.”. Regula globală `text-wrap: pretty` mută un cuvânt în jos ca ultimul rând („2 minute.”, ținut întreg) să nu rămână scurt.
+- **Rezolvarea:** `text-wrap: wrap` pe titlul din `Landing.module.css`. La 390 și 430 px rândurile sunt „Programarea la service / ar trebui să dureze / 2 minute.”; la 360 px rupe natural, „dureze 2 minute.” pe ultimul rând.
