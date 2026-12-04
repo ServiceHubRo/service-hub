@@ -15,6 +15,7 @@ import {
   verifyPhoneByAdmin,
   openShopBooking,
 } from './support';
+import { pickCar } from './carPick';
 
 // T29 — a booking the shop adds for a client who called or walked in: the form, the card, the
 // client's answer to the quote recorded by the shop, the SMS link and taking it into an account.
@@ -58,8 +59,7 @@ test.describe('bookings added by the shop', () => {
 
     await page.getByLabel('Nume').fill('Dan Marin');
     await page.getByLabel('Telefon').fill(phone.national);
-    await page.getByLabel('Marcă').fill('Opel');
-    await page.getByLabel('Model').fill('Astra');
+    await pickCar(page, 'Opel', 'Astra');
     await page.getByLabel('Nr. înmatriculare').fill('bv 07 dan');
     await page.getByRole('combobox', { name: 'Serviciu' }).selectOption('ulei');
     await pickFirstFreeSlot(page);

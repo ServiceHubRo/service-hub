@@ -19,6 +19,7 @@ import {
   switchLanguage,
   detailPane,
 } from './support';
+import { pickCar } from './carPick';
 
 // T25 — fewer ways to cheat: the admin's second step of sign-in (first setup and every sign-in),
 // the company checked at ANAF in Date de facturare (the ANAF stand-in in providers.ts), the
@@ -272,8 +273,7 @@ test.describe('T25 fraud checks', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Alege ziua' })).toBeVisible();
     await page.getByRole('button', { name: /: \d+ loc/ }).first().click();
     await page.getByRole('button', { name: /^\d{2}:\d{2}$/, disabled: false }).first().click();
-    await page.getByLabel('Marcă').fill('Dacia');
-    await page.getByLabel('Model').fill('Logan');
+    await pickCar(page, 'Dacia', 'Logan');
     await page.getByRole('button', { name: 'Trimite cererea' }).click();
 
     const panel = page.getByRole('region', { name: 'Confirmă numărul de telefon' });

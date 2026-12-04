@@ -16,6 +16,7 @@ import {
   userIdOf,
   detailPane,
 } from './support';
+import { pickCar } from './carPick';
 
 // Zones (Eduard, 8 Oct): a client whose position is in a county where Service-Hub does not work
 // yet asks to be told, adds details or leaves the list; the admin sees the zones and turns one on,
@@ -200,8 +201,7 @@ test.describe('constatare tehnică', () => {
 
     // Step 4: the note is the description of the symptoms; the summary lists them.
     await expect(page.getByRole('heading', { level: 1, name: 'Mașina' })).toBeVisible();
-    await page.getByLabel('Marcă').fill('Dacia');
-    await page.getByLabel('Model').fill('Logan');
+    await pickCar(page, 'Dacia', 'Logan');
     await page.getByLabel('Descrierea simptomelor').fill('Apare la rece, dimineața.');
     await expect(page.getByText('Zgomote neobișnuite, Martor aprins în bord')).toBeVisible();
     await shot(page, 'constatare-step4', name());

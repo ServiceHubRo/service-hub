@@ -14,6 +14,7 @@ import {
   detailPane,
   openClientBooking,
 } from './support';
+import { pickCar } from './carPick';
 
 // New-client offers (T23): the owner picks a discount on labor for first bookings; a new client
 // sees it on the search card, the shop page and the booking summary; the booking keeps it and the
@@ -79,8 +80,7 @@ test.describe('new-client offers', () => {
     await client.getByRole('button', { name: /^Continuă/ }).click();
     await client.getByRole('button', { name: /: \d+ loc(uri)?$/ }).first().click();
     await client.getByRole('button', { name: /^\d{2}:\d{2}$/, disabled: false }).first().click();
-    await client.getByLabel('Marcă').fill('Skoda');
-    await client.getByLabel('Model').fill('Octavia');
+    await pickCar(client, 'Skoda', 'Octavia');
     await client.getByLabel('Nr. înmatriculare').fill(`BV ${Math.floor(10 + Math.random() * 89)} OFR`);
     await expect(client.getByText('Prima ta programare aici: -10% la manoperă.', { exact: false })).toBeVisible();
     await expectNoHorizontalScroll(client);

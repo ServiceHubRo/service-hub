@@ -2168,3 +2168,11 @@ Partea a doua a nivelului „manager” (C36a). Schema 133, rollback în `supaba
 
 - **Problema:** pe telefon, titlul „Programarea la service ar trebui să dureze 2 minute.” se rupea „…service / ar trebui să / dureze 2 minute.”. Regula globală `text-wrap: pretty` mută un cuvânt în jos ca ultimul rând („2 minute.”, ținut întreg) să nu rămână scurt.
 - **Rezolvarea:** `text-wrap: wrap` pe titlul din `Landing.module.css`. La 390 și 430 px rândurile sunt „Programarea la service / ar trebui să dureze / 2 minute.”; la 360 px rupe natural, „dureze 2 minute.” pe ultimul rând.
+
+### C40 — Marcă și model din listă (Eduard, 4 dec 2026)
+
+- **Ce s-a schimbat:** în Garaj („Adaugă mașină”), în pasul „Mașina” al programării, la „Adaugă vehicul” din spațiul firmei și la „Adaugă programare” a service-ului, marca și modelul se aleg din două liste, în același stil ca restul dropdown-urilor (`SelectField`: lista aplicației pe Chrome și Android, selectorul sistemului pe iPhone). Marca are „Frecvente” (Dacia, Volkswagen, Skoda, Opel, Renault, Ford, BMW, Audi, Mercedes-Benz, Toyota, Hyundai, Peugeot) și „Alte mărci” în ordine alfabetică; modelul arată doar modelele mărcii alese.
+- **Ieșire:** „Altă marcă” și „Alt model” deschid un câmp de text. O mașină salvată înainte de listă (sau cu un text care nu e în listă, ex. „Golf 7”) se deschide tot așa; „VW”, „Mercedes”, „Škoda” se recunosc ca „Volkswagen”, „Mercedes-Benz”, „Skoda”. Fără migrare: în baza de date rămâne text, ca până acum.
+- **Cod:** `src/lib/carCatalog.ts` (lista; modelele fără generație: „Golf”, nu „Golf 7”), `src/components/CarMakeModel.tsx`; `SelectField` primește `error`, `ref` și `after`. Lista se completează într-un singur loc.
+- **Teste:** `tests/unit/carCatalog.test.ts`; testele în browser aleg mașina prin `tests/e2e/carPick.ts`. Galeria `/dev/componente` are un exemplu.
+- **Rămas:** lista are mărcile și modelele frecvente din România, scrise din memorie; Eduard o parcurge și spune ce lipsește sau ce nu trebuie.

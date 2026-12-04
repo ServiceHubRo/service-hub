@@ -14,6 +14,7 @@ import {
   detailPane,
   openShopBooking,
 } from './support';
+import { pickCar } from './carPick';
 
 // Fișa mașinii (T27; shown by default since 10 Oct): the shop the client books with sees what was
 // done on the car at other shops; it opens the car's file from the booking card and from Istoric and
@@ -112,8 +113,7 @@ test.describe('Fișa mașinii', () => {
     await client.getByRole('button', { name: /^Continuă/ }).click();
     await client.getByRole('button', { name: /: \d+ loc(uri)?$/ }).first().click();
     await client.getByRole('button', { name: /^\d{2}:\d{2}$/, disabled: false }).first().click();
-    await client.getByLabel('Marcă').fill('Ford');
-    await client.getByLabel('Model').fill('Focus');
+    await pickCar(client, 'Ford', 'Focus');
     await client.getByLabel('An fabricație').fill('2017');
     await client.getByLabel('Nr. înmatriculare').fill(plate);
     await expect(client.getByRole('switch', { name: /istoricul/i })).toHaveCount(0);

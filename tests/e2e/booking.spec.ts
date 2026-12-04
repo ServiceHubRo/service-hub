@@ -15,6 +15,7 @@ import {
   shopRow,
   pickService,
 } from './support';
+import { pickCar } from './carPick';
 
 // T07 — the garage with its expiry alerts, the 4-step booking, capacity, a day that fills up while
 // the screen is open, the unconfirmed-email rule, and the client's Programări list.
@@ -67,8 +68,7 @@ test.describe('garage', () => {
     await save.click(); // make and model first
     await expect(page.getByText('Marca și modelul sunt obligatorii.').first()).toBeVisible();
     await expect(page.getByLabel('Marcă')).toBeFocused();
-    await page.getByLabel('Marcă').fill('Volkswagen');
-    await page.getByLabel('Model').fill('Golf 7');
+    await pickCar(page, 'Volkswagen', 'Golf 7');
     await page.getByLabel('An fabricație').fill('2016');
     await page.getByLabel('Nr. înmatriculare').fill('bv 12 abc');
     // A wrong VIN is refused with a reason; the page stays where it is.
@@ -182,8 +182,7 @@ test.describe('booking', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Mașina' })).toBeVisible();
     const send = page.getByRole('button', { name: 'Trimite cererea' });
     await expect(send).toBeDisabled();
-    await page.getByLabel('Marcă').fill('Dacia');
-    await page.getByLabel('Model').fill('Duster');
+    await pickCar(page, 'Dacia', 'Duster');
     await page.getByLabel('Nr. înmatriculare').fill('bv 07 dus');
     await expect(page.getByLabel('Salvează mașina în garaj')).toBeChecked();
     await page.getByLabel('Observație (opțional)').fill('Aș vrea și verificarea lichidelor.');
@@ -279,8 +278,7 @@ test.describe('booking', () => {
     await page2.getByRole('button', { name: /: 1 spot$/ }).first().click();
     await page2.getByRole('button', { name: /^\d{2}:\d{2}$/, disabled: false }).first().click();
     const picked = choice(page2);
-    await page2.getByLabel('Make').fill('Skoda');
-    await page2.getByLabel('Model').fill('Octavia');
+    await pickCar(page2, 'Skoda', 'Octavia', 'en');
     await serviceRest('bookings', 'POST', {
       shop_id: shopId,
       service_id: 'ulei',

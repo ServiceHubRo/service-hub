@@ -6,6 +6,7 @@ import { BackLink } from '../../components/BackLink';
 import { Banner } from '../../components/Banner';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
+import { CarMakeModel } from '../../components/CarMakeModel';
 import { ActionSwitch } from '../../components/ActionSwitch';
 import { Checkbox } from '../../components/Checkbox';
 import { Chip, ChipRow } from '../../components/Chip';
@@ -55,6 +56,7 @@ export function ComponentGallery() {
   const [capacity, setCapacity] = useState(5);
   const [tab, setTab] = useState<'req' | 'sched'>('req');
   const [plate, setPlate] = useState('');
+  const [car, setCar] = useState({ make: '', model: '' });
   const [saveCar, setSaveCar] = useState(true);
   const [demoOn, setDemoOn] = useState(true);
   const [demoFailed, setDemoFailed] = useState(false);
@@ -230,6 +232,12 @@ export function ComponentGallery() {
             >
               {t('demo.actionSwitch')}
             </ActionSwitch>
+          </div>
+        </Section>
+
+        <Section title={`${t('car.make')} · ${t('car.model')}`}>
+          <div className={styles.stack}>
+            <CarMakeModel make={car.make} model={car.model} onChange={setCar} />
           </div>
         </Section>
 

@@ -3,6 +3,7 @@ import { ActionButton } from '../../components/ActionButton';
 import { Banner } from '../../components/Banner';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
+import { CarMakeModel } from '../../components/CarMakeModel';
 import { Field } from '../../components/Field';
 import { SelectField } from '../../components/SelectField';
 import type { VehicleFields } from '../../data/fleet';
@@ -43,8 +44,8 @@ export function FleetVehicleForm({ vehicle, onDone, onCancel }: { vehicle: Fleet
     vehicle_type: vehicle?.vehicle_type ?? 'car',
   });
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
-  const makeRef = useRef<HTMLInputElement>(null);
-  const modelRef = useRef<HTMLInputElement>(null);
+  const makeRef = useRef<HTMLElement>(null);
+  const modelRef = useRef<HTMLElement>(null);
   const yearRef = useRef<HTMLInputElement>(null);
   const plateRef = useRef<HTMLInputElement>(null);
   const vinRef = useRef<HTMLInputElement>(null);
@@ -83,8 +84,18 @@ export function FleetVehicleForm({ vehicle, onDone, onCancel }: { vehicle: Fleet
       <h2 className={styles.cardTitle}>{vehicle ? t('fleet.form.editVehicle') : t('fleet.vehicles.addTitle')}</h2>
       <form className={styles.stack} noValidate onSubmit={(e) => e.preventDefault()}>
         <div className={styles.formGrid}>
-          <Field ref={makeRef} label={t('car.make')} placeholder={t('car.makePlaceholder')} value={f.make} maxLength={60} error={errors.make} onChange={(e) => set('make', e.target.value)} />
-          <Field ref={modelRef} label={t('car.model')} placeholder={t('car.modelPlaceholder')} value={f.model} maxLength={60} error={errors.model} onChange={(e) => set('model', e.target.value)} />
+          <CarMakeModel
+            make={f.make}
+            model={f.model}
+            makeError={errors.make}
+            modelError={errors.model}
+            makeRef={makeRef}
+            modelRef={modelRef}
+            onChange={(next) => {
+              set('make', next.make);
+              set('model', next.model);
+            }}
+          />
           <Field ref={plateRef} label={t('car.plate')} placeholder={t('car.platePlaceholder')} value={f.plate} maxLength={20} mono upper error={errors.plate} onChange={(e) => set('plate', e.target.value.toUpperCase())} />
           <Field ref={yearRef} label={t('car.year')} inputMode="numeric" maxLength={4} mono value={f.year} error={errors.year} onChange={(e) => set('year', e.target.value)} />
           <Field ref={vinRef} label={t('car.vin')} hint={t('car.vinHint')} value={f.vin} maxLength={17} mono upper error={errors.vin} onChange={(e) => set('vin', e.target.value.toUpperCase())} />

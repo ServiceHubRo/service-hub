@@ -80,7 +80,7 @@ A user has exactly one role. The role decides the entire interface. A client can
 - Booking stores a snapshot of client name/phone/language and car details.
 
 ### 3.4 Garage
-- List of saved cars: make, model, year, plate, optional VIN.
+- List of saved cars: make, model, year, plate, optional VIN. Make and model are chosen from two lists (`src/lib/carCatalog.ts`, C40): the model list shows the models of the chosen make; „Other make” / „Other model” open a text field, and a car saved as plain text opens that way. The same lists are in the booking's car step, a company's „Add vehicle” and the shop's „Add booking”.
 - Per car: expiry dates for ITP, RCA, vignette (optional). Color pills: neutral >30 days, amber ≤30 days, red on/after expiry.
 - Add / edit / delete car (delete asks confirmation; past bookings keep their snapshot).
 - Per car: "History — N jobs" → vehicle history page (§3.6).
