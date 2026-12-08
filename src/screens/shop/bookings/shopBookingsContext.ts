@@ -13,6 +13,10 @@ export interface ShopBookingsValue {
   apply: (row: Booking) => void;
   /** Whether a request arrived live in the last two minutes (it glows: motion newRequestGlow). */
   isFresh: (bookingId: string) => boolean;
+  /** Bookings confirmed on the spot that no screen has shown to the shop yet (a badge, like a request). */
+  newInstant: readonly string[];
+  /** Notes bookings as seen (Programate showed them). */
+  markSeen: (ids: readonly string[]) => void;
 }
 
 export const ShopBookingsContext = createContext<ShopBookingsValue | null>(null);

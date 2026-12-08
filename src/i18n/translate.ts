@@ -55,6 +55,8 @@ export type PluralUnit =
   | 'unit.values'
   | 'unit.quotes'
   | 'unit.newRequests'
+  | 'unit.newBookings'
+  | 'unit.instantBookings'
   | 'unit.quotesToDecide'
   | 'unit.unreadConversations'
   | 'unit.repairs'

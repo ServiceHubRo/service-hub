@@ -101,8 +101,10 @@ function useNavBadges(): Record<string, Badge> {
     badges[ADMIN_ACTIVITY_PATH] = { count: admin.pendingReports, unit: 'unit.reportsPending' };
   }
   if (shopBookings?.state.status === 'ready') {
-    const count = shopBookings.state.data.bookings.filter((b) => b.status === 'pending').length;
-    badges[SHOP_BOOKINGS_PATH] = { count, unit: 'unit.newRequests' };
+    // A request waiting for the answer, or a booking confirmed on the spot that was not shown yet.
+    const requests = shopBookings.state.data.bookings.filter((b) => b.status === 'pending').length;
+    const instant = shopBookings.newInstant.length;
+    badges[SHOP_BOOKINGS_PATH] = { count: requests + instant, unit: instant > 0 ? 'unit.newBookings' : 'unit.newRequests' };
   }
   if (clientBookings?.state.status === 'ready') {
     badges[BOOKINGS_PATH] = { count: quotesWaiting(clientBookings.state.data.bookings), unit: 'unit.quotesToDecide' };
