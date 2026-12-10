@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ensureBookingsChannel } from '../../../data/nativePush';
 import { currentPushStatus, refreshPush } from '../../../data/push';
 import { subscribeRows } from '../../../data/realtime';
@@ -6,6 +6,7 @@ import type { Booking } from '../../../data/rpc';
 import { fetchShopBookings, type ShopBooking, type ShopBookingsData } from '../../../data/shopBookings';
 import { playChime, primeChime } from '../../../lib/chime';
 import { IS_NATIVE } from '../../../lib/native';
+import { addSeen, isInstantConfirmed, newInstantIds, readSeen, type SeenBookings } from '../../../lib/seenBookings';
 import { isActiveStatus, type BookingStatus } from '../../../lib/status';
 import { useLoad } from '../../../lib/useLoad';
 import { ShopBookingsContext, type ShopBookingsValue } from './shopBookingsContext';
@@ -40,7 +41,7 @@ export function ShopBookingsProvider({ children }: { children: ReactNode }) {
     let fromClient = false;
     for (const b of data.bookings) {
       if (before.has(b.id)) continue;
-      if (b.status === 'pending') arrived.current.set(b.id, now);
+      if (b.status === 'pending' || isInstantConfirmed(b)) arrived.current.set(b.id, now);
       // Booked by a client (a request, or confirmed at once); not one the shop typed in itself.
       if (b.source !== 'shop') fromClient = true;
     }
@@ -136,9 +137,24 @@ export function ShopBookingsProvider({ children }: { children: ReactNode }) {
     });
   }, [shopId, apply, refresh]);
 
+  // Confirmed on the spot, not yet shown to the shop: counted like a request (badge, Panou).
+  const [seen, setSeen] = useState<SeenBookings | null>(null);
+  useEffect(() => {
+    setSeen(shopId ? readSeen(shopId) : null);
+  }, [shopId]);
+  const bookings = state.status === 'ready' ? state.data.bookings : null;
+  const newInstant = useMemo(() => (bookings && seen ? newInstantIds(bookings, seen) : []), [bookings, seen]);
+  const markSeen = useCallback(
+    (ids: readonly string[]) => {
+      if (!shopId || ids.length === 0) return;
+      setSeen((prev) => addSeen(shopId, prev ?? readSeen(shopId), ids));
+    },
+    [shopId],
+  );
+
   const value = useMemo<ShopBookingsValue>(
-    () => ({ state, reload, refresh, apply, isFresh }),
-    [state, reload, refresh, apply, isFresh],
+    () => ({ state, reload, refresh, apply, isFresh, newInstant, markSeen }),
+    [state, reload, refresh, apply, isFresh, newInstant, markSeen],
   );
   return <ShopBookingsContext.Provider value={value}>{children}</ShopBookingsContext.Provider>;
 }

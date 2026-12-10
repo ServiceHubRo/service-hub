@@ -2176,3 +2176,11 @@ Partea a doua a nivelului „manager” (C36a). Schema 133, rollback în `supaba
 - **Cod:** `src/lib/carCatalog.ts` (lista; modelele fără generație: „Golf”, nu „Golf 7”), `src/components/CarMakeModel.tsx`; `SelectField` primește `error`, `ref` și `after`. Lista se completează într-un singur loc.
 - **Teste:** `tests/unit/carCatalog.test.ts`; testele în browser aleg mașina prin `tests/e2e/carPick.ts`. Galeria `/dev/componente` are un exemplu.
 - **Rămas:** lista are mărcile și modelele frecvente din România, scrise din memorie; Eduard o parcurge și spune ce lipsește sau ce nu trebuie.
+
+### C41 — Programarea confirmată automat se vede la service (Eduard, 8 dec 2026)
+
+- **Problema:** o programare confirmată pe loc (T28a) nu e „cerere”, deci nu era numărată nici în „Cereri noi” din Panou, nici în insigna de pe Programări. Se vedea doar în Mesaje (mesajul automat are insignă) și, după ce se deschidea lista, la Programate.
+- **Acum:** o programare făcută de un client și confirmată odată cu cererea este „nouă” până când Programate o arată: insigna de pe Programări spune „1 programare nouă” (cu cereri în așteptare, numărul le adună), iar Panou are sub contoare rândul „1 programare confirmată automat”, care deschide Programate. Cardul din listă are marcajul de atenție și strălucirea, ca o cerere. Sunetul era deja redat.
+- **Cum se știe ce e văzut:** în browser, pe service (`sh_seen_bookings:<shop>`, `src/lib/seenBookings.ts`), fără migrare; contează doar programările făcute după prima folosire pe dispozitiv. Pe alt dispozitiv insigna rămâne până se deschide Programate acolo.
+- **Teste:** `tests/unit/seenBookings.test.ts`, `tests/e2e/instant.spec.ts` (insignă live, rândul din Panou, dispar după Programate).
+- **Rămas:** dacă „văzut” trebuie să fie același pe toate dispozitivele, se mută în baza de date (migrare + funcție), ca mesajele necitite.

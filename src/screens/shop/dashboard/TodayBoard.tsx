@@ -1,4 +1,4 @@
-import { CalendarDays, Printer } from 'lucide-react';
+import { CalendarCheck, CalendarDays, ChevronRight, Printer } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { CountUp } from '../../../components/CountUp';
@@ -18,6 +18,7 @@ import { formatPhone } from '../../../lib/validators';
 import { shopBookingsLink } from '../paths';
 import styles from './Dashboard.module.css';
 import { StatGrid, StatTile } from '../../../components/StatTile';
+import { useShopBookings } from '../bookings/shopBookingsContext';
 
 interface StatCard {
   key: string;
@@ -39,6 +40,7 @@ function carText(b: ShopBooking): string {
 export function TodayBoard({ data, today }: { data: ShopBookingsData; today: string }) {
   const { t, lang } = useI18n();
   const counts = dashboardCounts(data.bookings, today);
+  const { newInstant } = useShopBookings();
   const schedule = todaySchedule(data.bookings, today);
   // A request arriving live lights up the number of "Cereri noi" (src/lib/motion.ts,
   // newRequestGlow); the number keeps counting from where it was.
@@ -83,6 +85,16 @@ export function TodayBoard({ data, today }: { data: ShopBookingsData; today: str
           />
         ))}
       </StatGrid>
+
+      {/* A booking confirmed on the spot needs no answer, so it is not a request: this line shows it
+          until Programate has shown it (like the badge on Programări). */}
+      {newInstant.length > 0 && (
+        <Link to={shopBookingsLink({ tab: 'programate' })} className={`${styles.capacity} no-print`}>
+          <CalendarCheck size={20} className={styles.capacityIcon} aria-hidden="true" />
+          <span className={styles.capacityText}>{plural(lang, 'unit.instantBookings', newInstant.length)}</span>
+          <ChevronRight size={18} className={styles.chevron} aria-hidden="true" />
+        </Link>
+      )}
 
       {counts.quote > 0 && (
         <p className={`${styles.quoteNote} no-print`}>

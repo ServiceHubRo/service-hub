@@ -111,6 +111,19 @@ test.describe('instant booking', () => {
     );
     expect(events.map((e) => e.event)).toEqual(['booking_auto_confirmed']);
 
+    // The shop, on the page it was already on: a booking confirmed on the spot is no request, yet it is
+    // announced like one — a badge on Programări and a line in Panou — until Programate has shown it.
+    await expect(page.getByRole('link', { name: /^Programări\s*, 1 programare nouă$/ }).first()).toBeVisible();
+    await page.getByRole('link', { name: 'Panou', exact: true }).first().click();
+    await expect(page.getByRole('link', { name: '1 programare confirmată automat' })).toBeVisible();
+    await shot(page, 'c41-panou-instant', name());
+    await page.getByRole('link', { name: '1 programare confirmată automat' }).click();
+    await expect(page.getByRole('combobox', { name: 'Afișează' })).toHaveValue('programate');
+    await expect(page.getByRole('link', { name: /^Programări\s*, 1 programare nouă$/ })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /^Programări$/ }).first()).toBeVisible();
+    await page.getByRole('link', { name: 'Panou', exact: true }).first().click();
+    await expect(page.getByRole('link', { name: /confirmată automat/ })).toHaveCount(0);
+
     // The shop (SH_to_fix, 26 Nov 2026): Programări opens on Programate, where the booking is, not on
     // an empty Cereri; its conversation ends with the confirmation, never with „Cerere nouă”.
     await page.goto('/s/programari');

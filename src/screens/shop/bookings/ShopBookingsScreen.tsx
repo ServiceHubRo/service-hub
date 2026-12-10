@@ -93,7 +93,7 @@ function doneMessage(before: BookingStatus, after: BookingStatus, moved: boolean
  */
 export function ShopBookingsScreen() {
   const { t, lang } = useI18n();
-  const { state, reload, refresh, apply, isFresh } = useShopBookings();
+  const { state, reload, refresh, apply, isFresh, newInstant, markSeen } = useShopBookings();
   const [params, setParams] = useLiveSearchParams();
   const now = useNow();
   const today = ymdInBucharest(now);
@@ -132,6 +132,15 @@ export function ShopBookingsScreen() {
       : askedTab || !lists
         ? parseTab(askedTab)
         : defaultTab(lists.cereri.length, lists.programate.length);
+  // Programate shows the bookings confirmed on the spot: from then on they are seen (the badge and the line
+  // in Panou go). The rows that were new on arrival keep their mark while this screen stays open.
+  const [newOnArrival, setNewOnArrival] = useState<readonly string[]>([]);
+  const unseenHere = tab === 'programate' && lists ? newInstant.filter((id) => !newOnArrival.includes(id)) : [];
+  if (unseenHere.length > 0) setNewOnArrival([...newOnArrival, ...unseenHere]);
+  useEffect(() => {
+    if (tab === 'programate' && lists && newInstant.length > 0) markSeen(newInstant);
+  }, [tab, lists, newInstant, markSeen]);
+
   // Once read, the address names its tab, so a later change of the open booking does not move the list.
   useEffect(() => {
     if (!data || askedTab) return;
@@ -213,7 +222,7 @@ export function ShopBookingsScreen() {
                 title={rowServicesText(lang, b)}
                 detail={[`${formatDate(lang, b.date)}, ${b.slot}`, b.client_name || t('sb.card.deletedClient'), car || t('sb.card.noCar'), b.ref].join(' · ')}
                 status={<BookingStatusPill status={b.status} viewer="shop" />}
-                attention={b.status === 'pending'}
+                attention={b.status === 'pending' || newOnArrival.includes(b.id)}
                 selected={wide && b.id === selectedId}
                 fresh={isFresh(b.id) && motionOn('newRequestGlow')}
                 onSelect={() => select(b.id)}
